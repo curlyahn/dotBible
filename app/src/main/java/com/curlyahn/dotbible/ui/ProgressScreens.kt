@@ -217,7 +217,7 @@ private fun PartRow(label: String, n: Int, total: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row {
             Text(label, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Text("$n / $total장 (${percent(n, total)})", fontSize = 19.sp)
+            Text("$n / ${total}장 (${percent(n, total)})", fontSize = 19.sp)
         }
         ProgressBar(n.toFloat() / total)
     }
