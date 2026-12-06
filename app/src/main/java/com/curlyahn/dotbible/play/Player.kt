@@ -55,13 +55,16 @@ class Player(private val context: Context, private val bible: Bible, private val
         }, Handler(Looper.getMainLooper()))
         .build()
 
-    /** 지금 설정된 엔진의 Speaker. 엔진이 바뀌면 새로 만듭니다 */
+    /** 지금 설정된 엔진의 Speaker. 엔진이 바뀌면 새로 만듭니다. 따로 안 고르면 구글 엔진(있을 때) */
     fun speaker(): Speaker {
-        val engine = store.voice.value.engine
+        val engine = store.voice.value.engine ?: Speaker.GOOGLE_ENGINE.takeIf { installed(it) }
         speaker?.let { if (it.enginePackage == engine) return it }
         speaker?.shutdown()
         return Speaker(context, engine).also { speaker = it }
     }
+
+    private fun installed(pkg: String) =
+        runCatching { context.packageManager.getPackageInfo(pkg, 0); true }.getOrDefault(false)
 
     /** 마지막으로 듣던 절부터 이어서 */
     fun resume() {

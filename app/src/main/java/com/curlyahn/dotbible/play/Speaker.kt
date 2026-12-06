@@ -79,10 +79,19 @@ class Speaker(context: Context, val enginePackage: String?) {
     }
 
     private fun applyVoice(s: VoiceSettings) {
-        val voice = s.voice?.let { name -> tts.voices?.firstOrNull { it.name == name } }
+        val voice = s.voice?.let { name -> tts.voices?.firstOrNull { it.name == name } } ?: defaultVoice()
         if (voice != null) tts.voice = voice else tts.language = Locale.KOREAN
         tts.setSpeechRate(s.rate)
         tts.setPitch(s.pitch)
+    }
+
+    /** 기본 음성: 구글 'koc' 고품질(휴대폰 안 음성). 없으면 휴대폰 안 한국어 음성 중 가장 좋은 것 */
+    private fun defaultVoice(): Voice? {
+        val local = (tts.voices ?: return null)
+            .filter { it.locale.language == "ko" && !it.isNetworkConnectionRequired }
+            .filterNot { TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED in (it.features ?: emptySet()) }
+        return local.firstOrNull { it.name.contains(DEFAULT_VOICE, ignoreCase = true) }
+            ?: local.maxByOrNull { it.quality }
     }
 
     private suspend fun speakOnce(text: String): Boolean {
@@ -100,6 +109,9 @@ class Speaker(context: Context, val enginePackage: String?) {
     fun shutdown() { tts.stop(); tts.shutdown() }
 
     companion object {
+        const val GOOGLE_ENGINE = "com.google.android.tts"
+        const val DEFAULT_VOICE = "koc"   // 구글 한국어 고품질 음성 (ko-kr-x-koc-local)
+
         // 개역개정에서 숨을 쉬는 연결 어미들 (예: 사랑하사, 주셨으니, 믿는 자마다, 하고, 하며)
         private val BREAK_ENDINGS = listOf(
             "사", "니", "고", "며", "매", "되", "면", "서", "여", "나", "라", "다", "요", "마다", "지라", "거늘", "도다", "니와", "에게는"

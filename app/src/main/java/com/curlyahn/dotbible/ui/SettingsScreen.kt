@@ -40,7 +40,7 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
     LaunchedEffect(voice.engine) {
         val spk = app.player.speaker()
         engines = spk.engines()
-        currentEngine = voice.engine ?: spk.currentEngine()
+        currentEngine = spk.enginePackage ?: spk.currentEngine()
         voices = spk.voices()
     }
     DisposableEffect(Unit) { onDispose { preview?.cancel(); app.player.speaker().stop() } }
@@ -147,7 +147,7 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
             item { Text("한국어 음성 (눌러서 들어보기)", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
             if (voices.isEmpty()) item { Text("음성을 불러오는 중이거나, 이 엔진에 한국어 음성이 없어요.", fontSize = 18.sp) }
             item {
-                VoiceRow("기본 음성", "", voice.voice == null) { change(voice.copy(voice = null), listen = true) }
+                VoiceRow("기본 음성 (구글 koc 고품질)", "인터넷 없이 읽어요", voice.voice == null) { change(voice.copy(voice = null), listen = true) }
             }
             itemsIndexed(voices, key = { _, v -> v.name }) { i, v ->
                 VoiceRow("음성 ${i + 1}" + qualityLabel(v), v.name, voice.voice == v.name) {
