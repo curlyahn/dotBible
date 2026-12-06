@@ -142,13 +142,30 @@ fun ProgressScreen(app: DotBibleApp, back: () -> Unit, openBook: (Int) -> Unit) 
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
+                // 몇 독: '처음부터 다시 읽기'로 넘긴 횟수 + 지금 다 읽은 상태면 1
+                val complete = done.size == total
+                val finished = rounds + if (complete) 1 else 0
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                    Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("성경 통독", fontSize = 21.sp, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Text(
+                                if (complete) "성경을 ${finished}번째 다 읽으셨어요 🎉" else "지금 ${finished + 1}독째 읽는 중",
+                                fontSize = 20.sp, color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                        Text("${finished}독", fontSize = 48.sp, fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                }
+            }
+            item {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("성경 전체", fontSize = 21.sp)
+                        Text("이번 통독 진도", fontSize = 21.sp)
                         Text(percent(done.size, total), fontSize = 44.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         ProgressBar(done.size.toFloat() / total, height = 20.dp)
                         Text("${total}장 중 ${done.size}장 · 남은 ${total - done.size}장", fontSize = 20.sp)
-                        if (rounds > 0) Text("지금까지 성경 ${rounds}번 다 읽으셨어요 🎉", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -197,7 +214,7 @@ fun ProgressScreen(app: DotBibleApp, back: () -> Unit, openBook: (Int) -> Unit) 
             title = { Text("처음부터 다시 읽기", fontSize = 24.sp) },
             text = {
                 Text(
-                    (if (complete) "성경을 모두 읽으셨어요! 1독으로 기록하고 " else "아직 다 읽지 않은 장이 있어요. ") +
+                    (if (complete) "성경을 모두 읽으셨어요! ${rounds + 1}독으로 기록하고 " else "아직 다 읽지 않은 장이 있어요. ") +
                         "진도표를 비우고 창세기 1장부터 다시 시작할까요?",
                     fontSize = 20.sp
                 )
