@@ -7,7 +7,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Upload
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import java.time.LocalDate
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,6 +41,29 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
     var currentEngine by remember { mutableStateOf<String?>(null) }
     var voices by remember { mutableStateOf<List<Voice>>(emptyList()) }
     var preview by remember { mutableStateOf<Job?>(null) }
+
+    val context = LocalContext.current
+    var notice by remember { mutableStateOf<String?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) notice = runCatching {
+            context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(app.store.exportJson().toByteArray()) }
+            "기록을 저장했어요. 이 파일을 새 휴대폰으로 옮겨 '불러오기'를 누르세요."
+        }.getOrElse { "저장하지 못했어요: ${it.message}" }
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) notice = runCatching {
+            val text = context.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) }
+            val added = app.store.importJson(text)
+            "기록을 불러왔어요. 새로 더해진 장: ${added}장"
+        }.getOrElse { "불러오지 못했어요. 닷바이블에서 내보낸 기록 파일이 맞는지 확인해 주세요." }
+    }
+    notice?.let { msg ->
+        AlertDialog(
+            onDismissRequest = { notice = null },
+            text = { Text(msg, fontSize = 20.sp) },
+            confirmButton = { TextButton(onClick = { notice = null }) { Text("확인", fontSize = 20.sp) } }
+        )
+    }
 
     // 엔진이 바뀌면 음성 목록을 다시 읽음
     LaunchedEffect(voice.engine) {
@@ -152,6 +181,25 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
             itemsIndexed(voices, key = { _, v -> v.name }) { i, v ->
                 VoiceRow("음성 ${i + 1}" + qualityLabel(v), v.name, voice.voice == v.name) {
                     change(voice.copy(voice = v.name), listen = true)
+                }
+            }
+
+            // ── 기록 옮기기 ──
+            item { Text("휴대폰 바꿀 때 기록 옮기기", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 10.dp)) }
+            item {
+                Text(
+                    "읽은 장·몇 독·멈춘 곳을 파일 하나로 저장합니다. 구글 드라이브나 카톡 '나에게 보내기'로 새 휴대폰에 옮긴 뒤 '불러오기'를 누르세요. " +
+                        "불러와도 지금 기록은 지워지지 않고 합쳐집니다.",
+                    fontSize = 17.sp, lineHeight = 26.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BigButton("내보내기", Icons.Default.Upload, Modifier.weight(1f), filled = false, fontSize = 20) {
+                        exportLauncher.launch("닷바이블_기록_${LocalDate.now()}.json")
+                    }
+                    BigButton("불러오기", Icons.Default.Download, Modifier.weight(1f), filled = false, fontSize = 20) {
+                        importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain", "*/*"))
+                    }
                 }
             }
 

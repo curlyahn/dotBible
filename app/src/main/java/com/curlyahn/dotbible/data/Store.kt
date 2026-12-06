@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONObject
 import java.time.LocalDate
 
 /** 마지막으로 듣던(읽던) 곳 */
@@ -76,6 +77,60 @@ class Store(context: Context) {
         _done.value = emptyMap()
         saveDone()
         savePosition(1, 1, 1)
+    }
+
+    /** 휴대폰을 바꿀 때 옮길 기록 파일 (JSON) */
+    fun exportJson(): String {
+        val pos = _position.value
+        return JSONObject()
+            .put("app", "dotBible").put("format", 1)
+            .put("exportedAt", System.currentTimeMillis())
+            .put("position", JSONObject().put("book", pos.book).put("chapter", pos.chapter)
+                .put("verse", pos.verse).put("savedAt", pos.savedAt))
+            .put("rounds", _rounds.value)
+            .put("done", JSONObject().apply { _done.value.toSortedMap().forEach { (k, d) -> put(k.toString(), d) } })
+            .put("fontSize", _fontSize.value.toDouble())
+            .toString(2)
+    }
+
+    /**
+     * 기록 파일을 합쳐서 불러옵니다. 지금 기록을 지우지 않고:
+     * - 다 읽은 장은 둘을 합치고, 같은 장이면 더 이른 날짜를 남김
+     * - 몇 독은 큰 쪽, 멈춘 위치는 더 최근 것
+     * 돌려주는 값: 새로 더해진 장 수. 파일이 맞지 않으면 예외
+     */
+    fun importJson(text: String): Int {
+        val o = JSONObject(text)
+        require(o.optString("app") == "dotBible") { "닷바이블 기록 파일이 아니에요" }
+
+        val incoming = mutableMapOf<Int, Long>()
+        o.optJSONObject("done")?.let { d ->
+            d.keys().forEach { k -> k.toIntOrNull()?.let { incoming[it] = d.optLong(k, 0L) } }
+        }
+        val merged = _done.value.toMutableMap()
+        var added = 0
+        incoming.forEach { (k, day) ->
+            val have = merged[k]
+            if (have == null) { merged[k] = day; added++ }
+            else if (day in 1 until have) merged[k] = day
+        }
+        _done.value = merged
+        saveDone()
+
+        val r = o.optInt("rounds", 0)
+        if (r > _rounds.value) { _rounds.value = r; p.edit().putInt("rounds", r).apply() }
+
+        o.optJSONObject("position")?.let { j ->
+            val savedAt = j.optLong("savedAt", 0L)
+            if (savedAt > _position.value.savedAt) {
+                val pos = Position(j.optInt("book", 1), j.optInt("chapter", 1), j.optInt("verse", 1), savedAt)
+                _position.value = pos
+                p.edit().putInt("pos_book", pos.book).putInt("pos_chapter", pos.chapter)
+                    .putInt("pos_verse", pos.verse).putLong("pos_time", pos.savedAt).apply()
+            }
+        }
+        if (o.has("fontSize")) setFontSize(o.optDouble("fontSize", 26.0).toFloat())
+        return added
     }
 
     fun setFontSize(size: Float) {
