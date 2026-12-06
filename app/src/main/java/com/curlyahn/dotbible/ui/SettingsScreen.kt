@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.curlyahn.dotbible.DotBibleApp
@@ -59,6 +60,22 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
             contentPadding = PaddingValues(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            // ── 헌정 문구 ──
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        "사랑하는 박영옥 권사님을 위해 아들이...",
+                        fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 22.dp)
+                    )
+                }
+            }
+
             // ── 글자 크기 ──
             item { Text("글자 크기", style = MaterialTheme.typography.titleLarge) }
             item {
