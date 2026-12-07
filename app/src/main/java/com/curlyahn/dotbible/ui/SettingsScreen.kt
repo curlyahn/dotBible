@@ -8,8 +8,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import com.curlyahn.dotbible.R
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import com.curlyahn.dotbible.ui.theme.Spring
@@ -42,7 +44,7 @@ import kotlin.math.roundToInt
 
 private const val SAMPLE = "여호와는 나의 목자시니 내게 부족함이 없으리로다 그가 나를 푸른 풀밭에 누이시며 쉴 만한 물 가로 인도하시는도다"
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
     val font by app.store.fontSize.collectAsState()
@@ -54,6 +56,35 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
     var preview by remember { mutableStateOf<Job?>(null) }
 
     val context = LocalContext.current
+    var photo by remember { mutableStateOf(app.photo.load()?.asImageBitmap()) }
+    var photoMenu by remember { mutableStateOf(false) }
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            runCatching { app.photo.save(context, uri) }
+            photo = app.photo.load()?.asImageBitmap()
+        }
+    }
+    if (photoMenu) {
+        AlertDialog(
+            onDismissRequest = { photoMenu = false },
+            title = { Text("사진", fontSize = 24.sp) },
+            text = { Text("이 휴대폰에만 저장되는 사진이에요.", fontSize = 19.sp) },
+            confirmButton = {
+                TextButton(onClick = {
+                    photoMenu = false
+                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }) { Text(if (photo == null) "사진 넣기" else "사진 바꾸기", fontSize = 20.sp) }
+            },
+            dismissButton = {
+                Row {
+                    if (photo != null) TextButton(onClick = { photoMenu = false; app.photo.delete(); photo = null }) {
+                        Text("사진 빼기", fontSize = 20.sp)
+                    }
+                    TextButton(onClick = { photoMenu = false }) { Text("닫기", fontSize = 20.sp) }
+                }
+            }
+        )
+    }
     var notice by remember { mutableStateOf<String?>(null) }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) notice = runCatching {
@@ -101,27 +132,32 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // ── 헌정 문구 ──
+            // 사진은 앱에 들어 있지 않음. 이 카드를 길게 누르면 휴대폰 사진에서 골라 넣고(이 폰에만 저장), 다시 길게 누르면 바꾸거나 뺌
             item {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                     modifier = Modifier.fillMaxWidth()
+                        .combinedClickable(onClick = {}, onLongClick = { photoMenu = true })
                 ) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Image(
-                            painter = painterResource(R.drawable.mother),
-                            contentDescription = "박영옥 권사님",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(92.dp).clip(CircleShape)
-                                .border(3.dp, Spring.Coral, CircleShape)
-                        )
-                        Spacer(Modifier.width(16.dp))
+                        photo?.let { bmp ->
+                            Image(
+                                bitmap = bmp,
+                                contentDescription = "박영옥 권사님",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(92.dp).clip(CircleShape)
+                                    .border(3.dp, Spring.Coral, CircleShape)
+                            )
+                            Spacer(Modifier.width(16.dp))
+                        }
                         Text(
                             "사랑하는 박영옥 권사님을 위해 아들이...",
                             fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            textAlign = if (photo == null) TextAlign.Center else TextAlign.Start,
                             modifier = Modifier.weight(1f)
                         )
                     }
