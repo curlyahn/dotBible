@@ -23,6 +23,8 @@ import com.curlyahn.dotbible.DotBibleApp
 import com.curlyahn.dotbible.data.ChapterRef
 import com.curlyahn.dotbible.ui.theme.Spring
 import android.widget.Toast
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.graphics.Color
@@ -35,7 +37,7 @@ import androidx.compose.ui.text.AnnotatedString
  * - 읽어주는 동안에는 지금 읽는 절을 노랗게 칠하고 그 자리로 화면을 따라 내립니다.
  * - 멈춰 있을 때는 지난번 멈춘 절에 '여기서 멈추셨어요' 표시가 붙습니다.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: () -> Unit, bookMode: Boolean = false) {
     // bookMode = '성경책'에서 연 화면: 찾고 읽기용. 듣기와 상관없이, 절을 눌러 고르고 복사
@@ -51,6 +53,12 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
         if (!bookMode && state.playing && playing != null) ref = playing
     }
     val verses = remember(ref) { app.bible.verses(ref.book, ref.chapter) }
+    // 성경책 보기: KRV(개역개정) / BOTH(개역개정+NIV) / NIV
+    val bookView by app.store.bookView.collectAsState()
+    val mode = if (bookMode) bookView else "KRV"
+    val niv = remember(ref, mode) { if (mode == "KRV") emptyList() else app.bible.verses(ref.book, ref.chapter, "NIV") }
+    val nivBy = remember(niv) { niv.associateBy { it.number } }
+    val shown = if (mode == "NIV") niv else verses
     val list = rememberLazyListState()
     var askVerse by remember { mutableStateOf<Int?>(null) }
     var selected by remember(ref) { mutableStateOf(setOf<Int>()) }
@@ -58,13 +66,20 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     fun copySelected() {
-        val chosen = verses.filter { it.number in selected }
+        val chosen = shown.filter { it.number in selected }
         if (chosen.isEmpty()) return
         val nums = chosen.map { it.number }
         val range = if (nums.size == 1) "${nums[0]}절"
             else if (nums.last() - nums.first() == nums.size - 1) "${nums.first()}-${nums.last()}절"
             else nums.joinToString(",") + "절"
-        val text = "${app.bible.title(ref)} $range\n" + chosen.joinToString("\n") { "${it.number} ${it.text}" } + "\n(개역개정)"
+        val body = chosen.joinToString("\n") { v ->
+            when (mode) {
+                "BOTH" -> "${v.number} ${v.text}" + (nivBy[v.number]?.let { "\n   ${it.text}" } ?: "")
+                else -> "${v.number} ${v.text}"
+            }
+        }
+        val label = when (mode) { "BOTH" -> "개역개정 · NIV"; "NIV" -> "NIV"; else -> "개역개정" }
+        val text = "${app.bible.title(ref)} $range\n$body\n($label)"
         clipboard.setText(AnnotatedString(text))
         Toast.makeText(context, "${nums.size}절을 복사했어요", Toast.LENGTH_SHORT).show()
         selected = emptySet()
@@ -106,22 +121,11 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
             }
         },
         bottomBar = {
-            if (bookMode) ReaderControls(
-                playing = false,
+            if (bookMode) BookControls(
+                view = bookView,
+                onPick = { app.store.setBookView(it); selected = emptySet(); anchor = null },
                 onPrev = { app.bible.previous(ref)?.let { ref = it } },
-                onNext = { app.bible.next(ref)?.let { ref = it } },
-                onPlay = {},
-                center = {
-                    FilledIconButton(
-                        onClick = ::copySelected, enabled = selected.isNotEmpty(),
-                        modifier = Modifier.size(84.dp), shape = CircleShape
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(30.dp))
-                            Text(if (selected.isEmpty()) "복사" else "복사 ${selected.size}", fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
+                onNext = { app.bible.next(ref)?.let { ref = it } }
             ) else ReaderControls(
                 playing = state.playing,
                 onPrev = {
@@ -140,6 +144,18 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                     }
                 }
             )
+        },
+        floatingActionButton = {
+            // 절을 고르면 오른쪽 아래에 떠 있는 복사 버튼
+            if (bookMode && selected.isNotEmpty()) {
+                ExtendedFloatingActionButton(
+                    onClick = ::copySelected,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    icon = { Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(28.dp)) },
+                    text = { Text("복사 ${selected.size}", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+                )
+            }
         }
     ) { pad ->
         LazyColumn(
@@ -155,7 +171,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                     modifier = Modifier.padding(vertical = 12.dp)
                 )
             }
-            itemsIndexed(verses, key = { _, v -> v.number }) { _, v ->
+            itemsIndexed(shown, key = { _, v -> v.number }) { _, v ->
                 val now = !bookMode && state.playing && state.ref == ref && state.verse == v.number
                 val stoppedHere = !bookMode && !state.playing && app.store.hasPosition && pos.ref == ref && pos.verse == v.number
                 val picked = bookMode && v.number in selected
@@ -204,7 +220,14 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                             color = Spring.CoralText,
                             modifier = Modifier.width((font * 1.6f).dp).padding(top = 4.dp)
                         )
-                        Text(v.text, fontSize = font.sp, lineHeight = (font * 1.55f).sp, modifier = Modifier.weight(1f))
+                        Column(Modifier.weight(1f)) {
+                            Text(v.text, fontSize = font.sp, lineHeight = (font * 1.55f).sp)
+                            // 개역개정+NIV: 한글 절 바로 밑에 영어 절
+                            if (mode == "BOTH") nivBy[v.number]?.let { e ->
+                                Text(e.text, fontSize = (font * 0.85f).sp, lineHeight = (font * 0.85f * 1.5f).sp,
+                                    color = Spring.Muted, modifier = Modifier.padding(top = 4.dp))
+                            }
+                        }
                     }
                 }
             }
@@ -311,3 +334,40 @@ private fun ChapterEnd(
 
 /** 고른 절의 회색 음영 */
 private val PickedGray = Color(0xFFE6E1DC)
+
+/** 성경책 아래 줄: < 개역개정 | 개역개정+NIV | NIV > */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BookControls(view: String, onPick: (String) -> Unit, onPrev: () -> Unit, onNext: () -> Unit) {
+    Surface(tonalElevation = 6.dp, shadowElevation = 6.dp) {
+        Row(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 6.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ArrowButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "이전 장", onPrev)
+            ChoiceRow(
+                listOf("KRV" to "개역개정", "BOTH" to "개역개정+NIV", "NIV" to "NIV"), view,
+                modifier = Modifier.weight(1f).padding(horizontal = 4.dp)
+            ) { onPick(it) }
+            ArrowButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, "다음 장", onNext)
+        }
+    }
+}
+
+/** 글자 없는 < > 버튼. 길게 누르면(마우스를 올리면) '이전 장'·'다음 장' 안내 */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ArrowButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text(label, fontSize = 18.sp) } },
+        state = rememberTooltipState()
+    ) {
+        OutlinedIconButton(
+            onClick = onClick, modifier = Modifier.size(56.dp),
+            border = androidx.compose.foundation.BorderStroke(1.5.dp, Spring.Line)
+        ) {
+            Icon(icon, label, tint = Spring.CoralText, modifier = Modifier.size(36.dp))
+        }
+    }
+}

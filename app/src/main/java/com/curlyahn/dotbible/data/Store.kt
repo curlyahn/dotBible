@@ -51,6 +51,11 @@ class Store(context: Context) {
     val dedication: String get() = p.getString("dedication", "") ?: ""
     fun setDedication(text: String) { p.edit().putString("dedication", text).apply() }
 
+    /** 성경책 보기: KRV(개역개정만), BOTH(개역개정+NIV), NIV */
+    private val _bookView = MutableStateFlow(p.getString("book_view", "KRV") ?: "KRV")
+    val bookView: StateFlow<String> = _bookView.asStateFlow()
+    fun setBookView(v: String) { _bookView.value = v; p.edit().putString("book_view", v).apply() }
+
     val hasPosition: Boolean get() = _position.value.savedAt > 0
 
     fun savePosition(book: Int, chapter: Int, verse: Int) {

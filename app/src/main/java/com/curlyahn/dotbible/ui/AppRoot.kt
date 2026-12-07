@@ -167,8 +167,8 @@ fun FitText(
 
 /** 고르는 네모 버튼들을 한 줄에 같은 폭으로. 글자가 길면 FitText 가 줄여 줌 */
 @Composable
-fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T?, onPick: (T) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T?, modifier: Modifier = Modifier, onPick: (T) -> Unit) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { (value, label) ->
             val on = value == selected
             OutlinedButton(

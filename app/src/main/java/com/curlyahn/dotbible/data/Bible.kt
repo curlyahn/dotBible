@@ -54,10 +54,11 @@ class Bible(context: Context) {
 
     fun book(id: Int): Book = books[id - 1]
 
-    fun verses(book: Int, chapter: Int): List<Verse> =
+    /** translation: "KRV"(개역개정) 또는 "NIV" */
+    fun verses(book: Int, chapter: Int, translation: String = "KRV"): List<Verse> =
         db.rawQuery(
-            "SELECT verse, text FROM verses WHERE translation_id='KRV' AND book_id=? AND chapter=? ORDER BY verse",
-            arrayOf(book.toString(), chapter.toString())
+            "SELECT verse, text FROM verses WHERE translation_id=? AND book_id=? AND chapter=? ORDER BY verse",
+            arrayOf(translation, book.toString(), chapter.toString())
         ).use { c ->
             buildList { while (c.moveToNext()) add(Verse(c.getInt(0), c.getString(1))) }
         }
@@ -79,5 +80,5 @@ class Bible(context: Context) {
         return if (b.id == 19) "${b.name} ${ref.chapter}편" else "${b.name} ${ref.chapter}장"
     }
 
-    companion object { private const val DB_VERSION = 1 }
+    companion object { private const val DB_VERSION = 2   // 2: NIV 추가 }
 }
