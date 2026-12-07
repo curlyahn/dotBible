@@ -2,7 +2,14 @@ package com.curlyahn.dotbible.ui
 
 import android.speech.tts.Voice
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.curlyahn.dotbible.R
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import com.curlyahn.dotbible.ui.theme.Spring
@@ -99,13 +106,25 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        "사랑하는 박영옥 권사님을 위해 아들이...",
-                        fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 22.dp)
-                    )
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.mother),
+                            contentDescription = "박영옥 권사님",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(92.dp).clip(CircleShape)
+                                .border(3.dp, Spring.Coral, CircleShape)
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Text(
+                            "사랑하는 박영옥 권사님을 위해 아들이...",
+                            fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
 
