@@ -80,5 +80,5 @@ class Bible(context: Context) {
         return if (b.id == 19) "${b.name} ${ref.chapter}편" else "${b.name} ${ref.chapter}장"
     }
 
-    companion object { private const val DB_VERSION = 2   // 2: NIV 추가 }
+    companion object { private const val DB_VERSION = 2 }   // 2: NIV 추가
 }
