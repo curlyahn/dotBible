@@ -1,7 +1,11 @@
 package com.curlyahn.dotbible.ui
 
 import android.speech.tts.Voice
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import com.curlyahn.dotbible.ui.theme.Spring
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -106,99 +110,96 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
             }
 
             // ── 글자 크기 ──
-            item { Text("글자 크기", style = MaterialTheme.typography.titleLarge) }
             item {
-                Card {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("1 여호와는 나의 목자시니 내게 부족함이 없으리로다", fontSize = font.sp, lineHeight = (font * 1.55f).sp)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedButton(onClick = { app.store.setFontSize(font - 2) }, modifier = Modifier.height(60.dp)) {
-                                Text("가-", fontSize = 22.sp)
-                            }
-                            Slider(
-                                value = font, onValueChange = { app.store.setFontSize(it) },
-                                valueRange = Store.MIN_FONT..Store.MAX_FONT,
-                                modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
-                            )
-                            OutlinedButton(onClick = { app.store.setFontSize(font + 2) }, modifier = Modifier.height(60.dp)) {
-                                Text("가+", fontSize = 26.sp)
-                            }
+                SettingBox("글자 크기") {
+                    Text("1 여호와는 나의 목자시니 내게 부족함이 없으리로다", fontSize = font.sp, lineHeight = (font * 1.55f).sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButton(onClick = { app.store.setFontSize(font - 2) }, modifier = Modifier.height(60.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp)) {
+                            Text("가-", fontSize = 22.sp)
+                        }
+                        Slider(
+                            value = font, onValueChange = { app.store.setFontSize(it) },
+                            valueRange = Store.MIN_FONT..Store.MAX_FONT,
+                            modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+                        )
+                        OutlinedButton(onClick = { app.store.setFontSize(font + 2) }, modifier = Modifier.height(60.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp)) {
+                            Text("가+", fontSize = 26.sp)
                         }
                     }
                 }
             }
 
-            // ── 목소리 ──
-            item { Text("읽어주는 목소리", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 10.dp)) }
+            // ── 읽어주는 목소리 ──
             item {
-                BigButton("지금 설정으로 들어보기", Icons.Default.PlayArrow, Modifier.fillMaxWidth()) { change(voice, listen = true) }
-            }
-            item {
-                LabeledSlider("빠르기", voice.rate, 0.5f..1.3f, "${(voice.rate * 100).roundToInt()}%") { change(voice.copy(rate = it)) }
-                LabeledSlider("높낮이", voice.pitch, 0.7f..1.3f, "${(voice.pitch * 100).roundToInt()}%") { change(voice.copy(pitch = it)) }
-            }
-            item {
-                Text("끊어 읽기", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0 to "안 끊음", 200 to "짧게", 350 to "보통", 600 to "길게").forEach { (ms, label) ->
-                        FilterChip(selected = voice.pauseMs == ms, onClick = { change(voice.copy(pauseMs = ms), listen = true) },
-                            label = { Text(label, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp)) })
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Text("절과 절 사이 쉼", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(300 to "짧게", 600 to "보통", 1200 to "길게", 2000 to "아주 길게").forEach { (ms, label) ->
-                        FilterChip(selected = voice.verseGapMs == ms, onClick = { change(voice.copy(verseGapMs = ms)) },
-                            label = { Text(label, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp)) })
-                    }
-                }
-            }
-            if (engines.size > 1) {
-                item {
-                    Text("음성 엔진", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                SettingBox("읽어주는 목소리") {
+                    BigButton("지금 설정으로 들어보기", Icons.Default.PlayArrow, Modifier.fillMaxWidth()) { change(voice, listen = true) }
+                    LabeledSlider("빠르기", voice.rate, 0.5f..1.3f, "${(voice.rate * 100).roundToInt()}%") { change(voice.copy(rate = it)) }
+                    LabeledSlider("높낮이", voice.pitch, 0.7f..1.3f, "${(voice.pitch * 100).roundToInt()}%") { change(voice.copy(pitch = it)) }
+                    Text("끊어 읽기", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        engines.forEach { (pkg, label) ->
-                            FilterChip(
-                                selected = currentEngine == pkg,
-                                // 엔진이 바뀌면 음성 이름도 달라지므로 초기화
-                                onClick = { currentEngine = pkg; change(voice.copy(engine = pkg, voice = null)) },
-                                label = { Text(label, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp)) }
-                            )
+                        listOf(0 to "안 끊음", 200 to "짧게", 350 to "보통", 600 to "길게").forEach { (ms, label) ->
+                            FilterChip(selected = voice.pauseMs == ms, onClick = { change(voice.copy(pauseMs = ms), listen = true) },
+                                label = { Text(label, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp)) })
                         }
                     }
+                    Text("절과 절 사이 쉼", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(300 to "짧게", 600 to "보통", 1200 to "길게", 2000 to "아주 길게").forEach { (ms, label) ->
+                            FilterChip(selected = voice.verseGapMs == ms, onClick = { change(voice.copy(verseGapMs = ms)) },
+                                label = { Text(label, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp)) })
+                        }
+                    }
+                    if (engines.size > 1) {
+                        Text("음성 엔진", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            engines.forEach { (pkg, label) ->
+                                FilterChip(
+                                    selected = currentEngine == pkg,
+                                    // 엔진이 바뀌면 음성 이름도 달라지므로 초기화
+                                    onClick = { currentEngine = pkg; change(voice.copy(engine = pkg, voice = null)) },
+                                    label = { Text(label, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp)) }
+                                )
+                            }
+                        }
+                        Text(
+                            "구글 엔진의 '고품질' 음성이 가장 부드러워요. 구글 엔진이 없으면 Play 스토어에서 'Google 음성 인식 및 합성'을 설치하세요.",
+                            fontSize = 16.sp, lineHeight = 24.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            // ── 한국어 음성 (드롭다운) ──
+            item {
+                SettingBox("한국어 음성") {
+                    val options = listOf(VoiceOption(null, "기본 음성 (구글 koc 고품질)", "인터넷 없이 읽어요")) +
+                        voices.mapIndexed { i, v -> VoiceOption(v.name, "음성 ${i + 1}" + qualityLabel(v), v.name) }
+                    VoiceDropdown(options, selected = voice.voice) { name -> change(voice.copy(voice = name), listen = true) }
                     Text(
-                        "구글 엔진의 '고품질' 음성이 가장 부드러워요. 구글 엔진이 없으면 Play 스토어에서 'Google 음성 인식 및 합성'을 설치하세요.",
+                        if (voices.isEmpty()) "음성을 불러오는 중이거나, 이 엔진에 한국어 음성이 없어요."
+                        else "눌러서 고르면 바로 들려 드려요.",
                         fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-            item { Text("한국어 음성 (눌러서 들어보기)", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
-            if (voices.isEmpty()) item { Text("음성을 불러오는 중이거나, 이 엔진에 한국어 음성이 없어요.", fontSize = 18.sp) }
-            item {
-                VoiceRow("기본 음성 (구글 koc 고품질)", "인터넷 없이 읽어요", voice.voice == null) { change(voice.copy(voice = null), listen = true) }
-            }
-            itemsIndexed(voices, key = { _, v -> v.name }) { i, v ->
-                VoiceRow("음성 ${i + 1}" + qualityLabel(v), v.name, voice.voice == v.name) {
-                    change(voice.copy(voice = v.name), listen = true)
-                }
-            }
 
             // ── 기록 옮기기 ──
-            item { Text("휴대폰 바꿀 때 기록 옮기기", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 10.dp)) }
             item {
-                Text(
-                    "읽은 장·몇 독·멈춘 곳을 파일 하나로 저장합니다. 구글 드라이브나 카톡 '나에게 보내기'로 새 휴대폰에 옮긴 뒤 '불러오기'를 누르세요. " +
-                        "불러와도 지금 기록은 지워지지 않고 합쳐집니다.",
-                    fontSize = 17.sp, lineHeight = 26.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BigButton("내보내기", Icons.Default.Upload, Modifier.weight(1f), filled = false, fontSize = 20) {
-                        exportLauncher.launch("닷바이블_기록_${LocalDate.now()}.json")
-                    }
-                    BigButton("불러오기", Icons.Default.Download, Modifier.weight(1f), filled = false, fontSize = 20) {
-                        importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain", "*/*"))
+                SettingBox("휴대폰 바꿀 때 기록 옮기기") {
+                    Text(
+                        "읽은 장·몇 독·멈춘 곳을 파일 하나로 저장합니다. 구글 드라이브나 카톡 '나에게 보내기'로 새 휴대폰에 옮긴 뒤 '불러오기'를 누르세요. " +
+                            "불러와도 지금 기록은 지워지지 않고 합쳐집니다.",
+                        fontSize = 17.sp, lineHeight = 26.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        BigButton("내보내기", Icons.Default.Upload, Modifier.weight(1f), filled = false, fontSize = 20) {
+                            exportLauncher.launch("닷바이블_기록_${LocalDate.now()}.json")
+                        }
+                        BigButton("불러오기", Icons.Default.Download, Modifier.weight(1f), filled = false, fontSize = 20) {
+                            importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain", "*/*"))
+                        }
                     }
                 }
             }
@@ -206,21 +207,71 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
             item {
                 Spacer(Modifier.height(10.dp))
                 BigButton("도움말 · 앱 정보", Icons.AutoMirrored.Filled.HelpOutline, Modifier.fillMaxWidth(), filled = false, onClick = help)
+                Spacer(Modifier.height(18.dp))
+                Text(
+                    "만든 이  curlyahn@hanmail.net",
+                    fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+                )
                 Spacer(Modifier.height(24.dp))
             }
         }
     }
 }
 
+/** 항목 하나를 감싸는 흰 상자 */
 @Composable
-private fun VoiceRow(title: String, sub: String, selected: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(selected = selected, onClick = onClick)
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 20.sp)
-            if (sub.isNotBlank()) Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun SettingBox(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.5.dp, Spring.Line),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(title, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Spring.CoralText)
+            HorizontalDivider(color = Spring.Blush, thickness = 2.dp)
+            content()
         }
-        Icon(Icons.Default.PlayArrow, "들어보기", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
+    }
+}
+
+private data class VoiceOption(val name: String?, val title: String, val sub: String)
+
+/** 한국어 음성 고르기: 눌러서 펼치는 목록 */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun VoiceDropdown(options: List<VoiceOption>, selected: String?, onPick: (String?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val current = options.firstOrNull { it.name == selected } ?: options.first()
+    ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }) {
+        OutlinedTextField(
+            value = current.title,
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            textStyle = LocalTextStyle.current.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
+            supportingText = { if (current.sub.isNotBlank()) Text(current.sub, fontSize = 14.sp) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
+        )
+        ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            options.forEach { o ->
+                DropdownMenuItem(
+                    text = {
+                        Column(Modifier.padding(vertical = 6.dp)) {
+                            Text(o.title, fontSize = 20.sp, fontWeight = if (o.name == current.name) FontWeight.Bold else FontWeight.Normal)
+                            if (o.sub.isNotBlank()) Text(o.sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    },
+                    leadingIcon = { RadioButton(selected = o.name == current.name, onClick = null) },
+                    onClick = { open = false; onPick(o.name) },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                )
+            }
+        }
     }
 }
 

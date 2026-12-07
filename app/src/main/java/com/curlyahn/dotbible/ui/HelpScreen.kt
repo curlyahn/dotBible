@@ -54,6 +54,7 @@ fun HelpScreen(back: () -> Unit) {
                 Text("닷바이블 (dotBible)", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 Text("어머니께 드리는 큰 글씨 듣는 성경", fontSize = 19.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (version.isNotBlank()) Text("버전 $version", fontSize = 17.sp)
+                Text("만든 이: curlyahn@hanmail.net", fontSize = 17.sp)
             }
             Section("성경 본문",
                 "성경전서 개역개정판 — 저작권: 대한성서공회\n" +
