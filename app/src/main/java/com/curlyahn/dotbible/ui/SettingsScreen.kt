@@ -138,30 +138,18 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
                     LabeledSlider("빠르기", voice.rate, 0.5f..1.3f, "${(voice.rate * 100).roundToInt()}%") { change(voice.copy(rate = it)) }
                     LabeledSlider("높낮이", voice.pitch, 0.7f..1.3f, "${(voice.pitch * 100).roundToInt()}%") { change(voice.copy(pitch = it)) }
                     Text("끊어 읽기", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(0 to "안 끊음", 200 to "짧게", 350 to "보통", 600 to "길게").forEach { (ms, label) ->
-                            FilterChip(selected = voice.pauseMs == ms, onClick = { change(voice.copy(pauseMs = ms), listen = true) },
-                                label = { Text(label, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp)) })
-                        }
+                    ChoiceRow(listOf(0 to "안 끊음", 200 to "짧게", 350 to "보통", 600 to "길게"), voice.pauseMs) { ms ->
+                        change(voice.copy(pauseMs = ms), listen = true)
                     }
                     Text("절과 절 사이 쉼", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(300 to "짧게", 600 to "보통", 1200 to "길게", 2000 to "아주 길게").forEach { (ms, label) ->
-                            FilterChip(selected = voice.verseGapMs == ms, onClick = { change(voice.copy(verseGapMs = ms)) },
-                                label = { Text(label, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp)) })
-                        }
+                    ChoiceRow(listOf(300 to "짧게", 600 to "보통", 1200 to "길게", 2000 to "아주 길게"), voice.verseGapMs) { ms ->
+                        change(voice.copy(verseGapMs = ms))
                     }
                     if (engines.size > 1) {
                         Text("음성 엔진", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            engines.forEach { (pkg, label) ->
-                                FilterChip(
-                                    selected = currentEngine == pkg,
-                                    // 엔진이 바뀌면 음성 이름도 달라지므로 초기화
-                                    onClick = { currentEngine = pkg; change(voice.copy(engine = pkg, voice = null)) },
-                                    label = { Text(label, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp)) }
-                                )
-                            }
+                        // 엔진이 바뀌면 음성 이름도 달라지므로 초기화
+                        ChoiceRow(engines.map { (pkg, label) -> pkg to label.removeSuffix(" 엔진") }, currentEngine) { pkg ->
+                            currentEngine = pkg; change(voice.copy(engine = pkg, voice = null))
                         }
                         Text(
                             "구글 엔진의 '고품질' 음성이 가장 부드러워요. 구글 엔진이 없으면 Play 스토어에서 'Google 음성 인식 및 합성'을 설치하세요.",

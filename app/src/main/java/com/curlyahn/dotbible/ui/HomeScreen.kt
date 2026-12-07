@@ -144,20 +144,16 @@ fun HomeScreen(app: DotBibleApp, go: (Screen) -> Unit) {
 @Composable
 fun SleepTimerRow(app: DotBibleApp, sleepAt: Long?) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var picked by remember { mutableIntStateOf(0) }
     LaunchedEffect(sleepAt) {
         while (sleepAt != null) { now = System.currentTimeMillis(); delay(15_000) }
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val left = sleepAt?.let { ((it - now) / 60_000L).coerceAtLeast(0) + 1 }
         Text(if (left != null) "자동 꺼짐: 약 ${left}분 뒤" else "자동 꺼짐", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(null to "안 함", 15 to "15분", 30 to "30분", 60 to "1시간").forEach { (m, label) ->
-                FilterChip(
-                    selected = if (m == null) sleepAt == null else false,
-                    onClick = { app.player.setSleepTimer(m) },
-                    label = { Text(label, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp)) }
-                )
-            }
+        ChoiceRow(listOf(0 to "안 함", 15 to "15분", 30 to "30분", 60 to "1시간"), if (sleepAt == null) 0 else picked) { m ->
+            picked = m
+            app.player.setSleepTimer(m.takeIf { it > 0 })
         }
     }
 }

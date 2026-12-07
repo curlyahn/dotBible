@@ -160,3 +160,26 @@ fun FitText(
         }
     )
 }
+
+/** 고르는 네모 버튼들을 한 줄에 같은 폭으로. 글자가 길면 FitText 가 줄여 줌 */
+@Composable
+fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T?, onPick: (T) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        options.forEach { (value, label) ->
+            val on = value == selected
+            OutlinedButton(
+                onClick = { onPick(value) },
+                modifier = Modifier.weight(1f).height(56.dp),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(if (on) 2.dp else 1.5.dp, if (on) Spring.Gold else Spring.Line),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = if (on) Spring.Highlight else Color.White,
+                    contentColor = if (on) Spring.HighlightInk else Spring.Ink
+                ),
+                contentPadding = PaddingValues(horizontal = 4.dp)
+            ) {
+                FitText(label, 18.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Medium)
+            }
+        }
+    }
+}
