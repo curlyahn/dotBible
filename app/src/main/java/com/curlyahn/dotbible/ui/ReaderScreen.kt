@@ -23,6 +23,8 @@ import com.curlyahn.dotbible.DotBibleApp
 import com.curlyahn.dotbible.data.ChapterRef
 import com.curlyahn.dotbible.ui.theme.Spring
 import android.widget.Toast
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -33,6 +35,7 @@ import androidx.compose.ui.text.AnnotatedString
  * - 읽어주는 동안에는 지금 읽는 절을 노랗게 칠하고 그 자리로 화면을 따라 내립니다.
  * - 멈춰 있을 때는 지난번 멈춘 절에 '여기서 멈추셨어요' 표시가 붙습니다.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: () -> Unit, bookMode: Boolean = false) {
     // bookMode = '성경책'에서 연 화면: 찾고 읽기용. 듣기와 상관없이, 절을 눌러 고르고 복사
@@ -51,6 +54,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
     val list = rememberLazyListState()
     var askVerse by remember { mutableStateOf<Int?>(null) }
     var selected by remember(ref) { mutableStateOf(setOf<Int>()) }
+    var anchor by remember(ref) { mutableStateOf<Int?>(null) }   // 마지막으로 누른 절 (길게 누르면 여기부터 선택)
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     fun copySelected() {
@@ -64,6 +68,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
         clipboard.setText(AnnotatedString(text))
         Toast.makeText(context, "${nums.size}절을 복사했어요", Toast.LENGTH_SHORT).show()
         selected = emptySet()
+        anchor = null
     }
 
     // 읽는 동안 화면이 꺼지지 않게
@@ -177,10 +182,20 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                                     else -> MaterialTheme.colorScheme.background
                                 }
                             )
-                            .clickable {
-                                if (bookMode) selected = if (v.number in selected) selected - v.number else selected + v.number
-                                else askVerse = v.number
-                            }
+                            .combinedClickable(
+                                onClick = {
+                                    if (bookMode) {
+                                        selected = if (v.number in selected) selected - v.number else selected + v.number
+                                        anchor = v.number
+                                    } else askVerse = v.number
+                                },
+                                // 길게 누르면: 마지막으로 누른 절(없으면 1절)부터 이 절까지 모두 선택
+                                onLongClick = if (bookMode) ({
+                                    val from = anchor ?: 1
+                                    selected = selected + (minOf(from, v.number)..maxOf(from, v.number))
+                                    anchor = v.number
+                                }) else null
+                            )
                             .padding(horizontal = 8.dp, vertical = 8.dp)
                     ) {
                         Text(
@@ -193,7 +208,8 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                     }
                 }
             }
-            item(key = "end") {
+            if (bookMode) item(key = "end") { Spacer(Modifier.height(40.dp)) }
+            else item(key = "end") {
                 ChapterEnd(
                     isDone = ref.key in done,
                     hasNext = app.bible.next(ref) != null,
