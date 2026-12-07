@@ -22,6 +22,11 @@ import androidx.compose.ui.unit.sp
 import com.curlyahn.dotbible.DotBibleApp
 import com.curlyahn.dotbible.data.ChapterRef
 import com.curlyahn.dotbible.ui.theme.Spring
+import android.widget.Toast
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 
 /**
  * 큰 글씨로 한 장을 보여 줍니다.
@@ -29,7 +34,8 @@ import com.curlyahn.dotbible.ui.theme.Spring
  * - 멈춰 있을 때는 지난번 멈춘 절에 '여기서 멈추셨어요' 표시가 붙습니다.
  */
 @Composable
-fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: () -> Unit) {
+fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: () -> Unit, bookMode: Boolean = false) {
+    // bookMode = '성경책'에서 연 화면: 찾고 읽기용. 듣기와 상관없이, 절을 눌러 고르고 복사
     val state by app.player.state.collectAsState()
     val pos by app.store.position.collectAsState()
     val done by app.store.done.collectAsState()
@@ -39,11 +45,26 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
     // 읽어주는 중에는 읽는 장을 따라감
     LaunchedEffect(state.playing, state.ref) {
         val playing = state.ref
-        if (state.playing && playing != null) ref = playing
+        if (!bookMode && state.playing && playing != null) ref = playing
     }
     val verses = remember(ref) { app.bible.verses(ref.book, ref.chapter) }
     val list = rememberLazyListState()
     var askVerse by remember { mutableStateOf<Int?>(null) }
+    var selected by remember(ref) { mutableStateOf(setOf<Int>()) }
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    fun copySelected() {
+        val chosen = verses.filter { it.number in selected }
+        if (chosen.isEmpty()) return
+        val nums = chosen.map { it.number }
+        val range = if (nums.size == 1) "${nums[0]}절"
+            else if (nums.last() - nums.first() == nums.size - 1) "${nums.first()}-${nums.last()}절"
+            else nums.joinToString(",") + "절"
+        val text = "${app.bible.title(ref)} $range\n" + chosen.joinToString("\n") { "${it.number} ${it.text}" } + "\n(개역개정)"
+        clipboard.setText(AnnotatedString(text))
+        Toast.makeText(context, "${nums.size}절을 복사했어요", Toast.LENGTH_SHORT).show()
+        selected = emptySet()
+    }
 
     // 읽는 동안 화면이 꺼지지 않게
     val view = LocalView.current
@@ -52,6 +73,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
     // 장을 열면 멈춘 절(또는 읽는 절)로 이동. 목록의 0번은 장 제목
     LaunchedEffect(ref) {
         val target = when {
+            bookMode -> 0
             state.playing && state.ref == ref -> state.verse
             pos.ref == ref -> pos.verse
             else -> 0
@@ -61,7 +83,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
     }
     // 읽어주는 절을 따라 화면 이동 (바로 앞 절이 조금 보이게)
     LaunchedEffect(state.verse, state.playing) {
-        if (state.playing && state.ref == ref && state.verse > 0) {
+        if (!bookMode && state.playing && state.ref == ref && state.verse > 0) {
             val idx = verses.indexOfFirst { it.number == state.verse }
             if (idx >= 0) list.animateScrollToItem(idx) // idx+1 이 해당 절, idx 는 바로 앞
         }
@@ -79,7 +101,23 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
             }
         },
         bottomBar = {
-            ReaderControls(
+            if (bookMode) ReaderControls(
+                playing = false,
+                onPrev = { app.bible.previous(ref)?.let { ref = it } },
+                onNext = { app.bible.next(ref)?.let { ref = it } },
+                onPlay = {},
+                center = {
+                    FilledIconButton(
+                        onClick = ::copySelected, enabled = selected.isNotEmpty(),
+                        modifier = Modifier.size(84.dp), shape = CircleShape
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(30.dp))
+                            Text(if (selected.isEmpty()) "복사" else "복사 ${selected.size}", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            ) else ReaderControls(
                 playing = state.playing,
                 onPrev = {
                     if (state.playing) app.player.previousChapter()
@@ -113,8 +151,9 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                 )
             }
             itemsIndexed(verses, key = { _, v -> v.number }) { _, v ->
-                val now = state.playing && state.ref == ref && state.verse == v.number
-                val stoppedHere = !state.playing && app.store.hasPosition && pos.ref == ref && pos.verse == v.number
+                val now = !bookMode && state.playing && state.ref == ref && state.verse == v.number
+                val stoppedHere = !bookMode && !state.playing && app.store.hasPosition && pos.ref == ref && pos.verse == v.number
+                val picked = bookMode && v.number in selected
                 Column {
                     if (stoppedHere) {
                         Text(
@@ -131,8 +170,17 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                         Modifier.fillMaxWidth()
                             .padding(vertical = 4.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (now) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.background)
-                            .clickable { askVerse = v.number }
+                            .background(
+                                when {
+                                    now -> MaterialTheme.colorScheme.secondaryContainer
+                                    picked -> PickedGray
+                                    else -> MaterialTheme.colorScheme.background
+                                }
+                            )
+                            .clickable {
+                                if (bookMode) selected = if (v.number in selected) selected - v.number else selected + v.number
+                                else askVerse = v.number
+                            }
                             .padding(horizontal = 8.dp, vertical = 8.dp)
                     ) {
                         Text(
@@ -153,11 +201,11 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                         app.store.markDone(ref)
                         // 이어서 읽을 곳을 다음 장으로 (지금 이 장에서 멈춰 있었을 때만)
                         val next = app.bible.next(ref)
-                        if (next != null && pos.ref == ref && !state.playing) app.store.savePosition(next.book, next.chapter, 1)
-                        if (next != null && !state.playing) ref = next
+                        if (!bookMode && next != null && pos.ref == ref && !state.playing) app.store.savePosition(next.book, next.chapter, 1)
+                        if (next != null && (bookMode || !state.playing)) ref = next
                     },
                     onUndo = { app.store.unmarkDone(ref) },
-                    onNext = { if (state.playing) app.player.nextChapter() else app.bible.next(ref)?.let { ref = it } },
+                    onNext = { if (!bookMode && state.playing) app.player.nextChapter() else app.bible.next(ref)?.let { ref = it } },
                     onHome = home
                 )
             }
@@ -182,7 +230,10 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
 }
 
 @Composable
-fun ReaderControls(playing: Boolean, onPrev: () -> Unit, onNext: () -> Unit, onPlay: () -> Unit) {
+fun ReaderControls(
+    playing: Boolean, onPrev: () -> Unit, onNext: () -> Unit, onPlay: () -> Unit,
+    center: (@Composable () -> Unit)? = null
+) {
     Surface(tonalElevation = 6.dp, shadowElevation = 6.dp) {
         Row(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp),
@@ -193,7 +244,7 @@ fun ReaderControls(playing: Boolean, onPrev: () -> Unit, onNext: () -> Unit, onP
                 Icon(Icons.Default.SkipPrevious, null, Modifier.size(26.dp)); FitText("이전 장", 19.sp)
             }
             Spacer(Modifier.width(10.dp))
-            FilledIconButton(onClick = onPlay, modifier = Modifier.size(84.dp), shape = CircleShape) {
+            if (center != null) center() else FilledIconButton(onClick = onPlay, modifier = Modifier.size(84.dp), shape = CircleShape) {
                 Icon(
                     if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
                     if (playing) "잠시 멈춤" else "듣기",
@@ -241,3 +292,6 @@ private fun ChapterEnd(
         )
     }
 }
+
+/** 고른 절의 회색 음영 */
+private val PickedGray = Color(0xFFE6E1DC)

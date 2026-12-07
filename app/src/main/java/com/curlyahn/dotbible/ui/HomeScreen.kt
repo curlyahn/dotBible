@@ -128,7 +128,20 @@ fun HomeScreen(app: DotBibleApp, go: (Screen) -> Unit) {
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BigButton("성경 목록", Icons.Default.List, Modifier.weight(1f), height = 60.dp, fontSize = 20, container = Spring.Butter, contentColor = Spring.ButterInk) { go(Screen.Books) }
+                Button(
+                    onClick = { go(Screen.Books) },
+                    modifier = Modifier.weight(1f).heightIn(min = 60.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Spring.Butter, contentColor = Spring.ButterInk),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.MenuBook, null, modifier = Modifier.size(26.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("성경책", fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp)
+                        Text("개역개정", fontSize = 12.sp, lineHeight = 14.sp)
+                    }
+                }
                 BigButton("진도표", Icons.Default.CheckCircle, Modifier.weight(1f), height = 60.dp, fontSize = 20, container = Spring.Mint, contentColor = Spring.MintInk) { go(Screen.Progress) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

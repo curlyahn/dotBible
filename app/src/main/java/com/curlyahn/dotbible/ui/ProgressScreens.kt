@@ -23,62 +23,57 @@ import androidx.compose.ui.unit.sp
 import com.curlyahn.dotbible.DotBibleApp
 import com.curlyahn.dotbible.data.Book
 import com.curlyahn.dotbible.data.ChapterRef
+import com.curlyahn.dotbible.ui.theme.Spring
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Tab
+import androidx.compose.runtime.saveable.rememberSaveable
 import java.time.LocalDate
 
 private fun doneIn(book: Book, done: Map<Int, Long>) = (1..book.chapters).count { ChapterRef(book.id, it).key in done }
 
-/** 성경 목록: 66권, 권마다 읽은 장 수 */
+/** 성경책: 구약·신약 탭에서 권을 골라 찾고 읽기 (진도 표시 없음) */
 @Composable
 fun BooksScreen(app: DotBibleApp, back: () -> Unit, open: (Int) -> Unit) {
-    val done by app.store.done.collectAsState()
-    val pos by app.store.position.collectAsState()
-    Scaffold(topBar = { BigTopBar("성경 목록", back) }) { pad ->
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            modifier = Modifier.padding(pad).fillMaxSize(),
-            contentPadding = PaddingValues(14.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            listOf(true to "구약", false to "신약").forEach { (old, label) ->
-                item(span = { GridItemSpan(2) }) {
-                    Text(label, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
-                }
-                items(app.bible.books.filter { it.oldTestament == old }, key = { it.id }) { b ->
-                    BookCard(b, doneIn(b, done), here = pos.book == b.id) { open(b.id) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    Scaffold(topBar = { BigTopBar("성경책", back) }) { pad ->
+        Column(Modifier.padding(pad).fillMaxSize()) {
+            TabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background, contentColor = Spring.CoralText) {
+                listOf("구약", "신약").forEachIndexed { i, label ->
+                    Tab(selected = tab == i, onClick = { tab = i }, modifier = Modifier.height(60.dp)) {
+                        Text(label, fontSize = 22.sp, fontWeight = if (tab == i) FontWeight.ExtraBold else FontWeight.Medium,
+                            color = if (tab == i) Spring.CoralText else Spring.Muted)
+                    }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun BookCard(book: Book, doneCount: Int, here: Boolean, onClick: () -> Unit) {
-    val complete = doneCount == book.chapters
-    OutlinedCard(
-        onClick = onClick,
-        border = if (here) BorderStroke(3.dp, MaterialTheme.colorScheme.secondary) else CardDefaults.outlinedCardBorder(),
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = if (complete) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
-        )
-    ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                FitText(book.name, 23.sp, Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                if (complete) Icon(Icons.Default.CheckCircle, "다 읽음", tint = MaterialTheme.colorScheme.primary)
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(app.bible.books.filter { it.oldTestament == (tab == 0) }, key = { it.id }) { b ->
+                    OutlinedCard(
+                        onClick = { open(b.id) },
+                        border = BorderStroke(1.5.dp, Spring.Line),
+                        colors = CardDefaults.outlinedCardColors(containerColor = Color.White),
+                        modifier = Modifier.height(68.dp)
+                    ) {
+                        Box(Modifier.fillMaxSize().padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                            FitText(b.name, 23.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
             }
-            Text("$doneCount / ${book.chapters}" + if (book.id == 19) "편" else "장", fontSize = 18.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            ProgressBar(doneCount.toFloat() / book.chapters, height = 8.dp)
-            if (here) Text("🔖 읽는 중", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
         }
     }
 }
 
 /** 한 권의 장 번호 표. 다 읽은 장은 색칠, 멈춘 장은 금색 테두리 */
 @Composable
-fun ChaptersScreen(app: DotBibleApp, bookId: Int, back: () -> Unit, open: (ChapterRef) -> Unit) {
+fun ChaptersScreen(app: DotBibleApp, bookId: Int, back: () -> Unit, open: (ChapterRef) -> Unit, bookMode: Boolean = false) {
+    // bookMode(성경책에서 연 경우): 진도 표시 없이 장 번호만
     val done by app.store.done.collectAsState()
     val pos by app.store.position.collectAsState()
     val book = app.bible.book(bookId)
@@ -91,7 +86,7 @@ fun ChaptersScreen(app: DotBibleApp, bookId: Int, back: () -> Unit, open: (Chapt
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
+            if (!bookMode) item(span = { GridItemSpan(maxLineSpan) }) {
                 val n = doneIn(book, done)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
                     Text("${book.chapters}$unit 중 ${n}$unit 읽음", fontSize = 21.sp, fontWeight = FontWeight.Bold)
@@ -102,15 +97,17 @@ fun ChaptersScreen(app: DotBibleApp, bookId: Int, back: () -> Unit, open: (Chapt
             }
             items((1..book.chapters).toList(), key = { it }) { c ->
                 val ref = ChapterRef(bookId, c)
-                val isDone = ref.key in done
-                val here = pos.ref == ref
+                val isDone = !bookMode && ref.key in done
+                val here = !bookMode && pos.ref == ref
                 val colors = if (isDone) CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary
-                ) else CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) else if (bookMode) CardDefaults.cardColors(containerColor = Color.White, contentColor = Spring.Ink)
+                else CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                 Card(
                     onClick = { open(ref) },
                     colors = colors,
-                    border = if (here) BorderStroke(4.dp, MaterialTheme.colorScheme.secondary) else null,
+                    border = if (here) BorderStroke(4.dp, MaterialTheme.colorScheme.secondary)
+                        else if (bookMode) BorderStroke(1.5.dp, Spring.Line) else null,
                     modifier = Modifier.height(76.dp)
                 ) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
