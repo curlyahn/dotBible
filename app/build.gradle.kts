@@ -15,12 +15,13 @@ android {
         applicationId = "com.curlyahn.dotbible"
         minSdk = 26
         targetSdk = 35
-        versionCode = vMajor * 10000 + vMinor * 100 + vPatch
+        // 빌드한 시각(분)으로 매김 → 나중에 만든 APK(테스트·정식 모두)가 항상 앞의 것을 덮어 설치됨
+        versionCode = (System.currentTimeMillis() / 60_000L - 29_000_000L).toInt()
         versionName = releaseVersion
     }
 
     signingConfigs {
-        // 테스트용 고정 디버그 키 (닷버스와 같은 키)
+        // 가족용 앱: 테스트·정식 빌드 모두 같은 키로 서명 → 정식판을 테스트판 위에 덮어 설치해도 기록 유지
         getByName("debug") {
             storeFile = file("debug.keystore")
             storePassword = "android"

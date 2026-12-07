@@ -1,0 +1,58 @@
+name: Release
+
+# 태그 v1.0.0 을 올리면 정식 릴리즈 (또는 Actions 에서 직접 실행)
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '버전 (예: 1.0.0)'
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decide version
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then V="${{ github.event.inputs.version }}"
+          elif [ "${{ github.ref_type }}" = "tag" ]; then V="${{ github.ref_name }}"
+          else V="$(cat VERSION)"; fi
+          V="${V#v}"; V="$(echo "$V" | tr -d '[:space:]')"
+          echo "RELEASE_VERSION=$V" >> $GITHUB_ENV
+          echo "V=$V" >> $GITHUB_ENV
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "dotBible-$V.apk"
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs "dotBible-$V.apk" | head -3
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.V }}
+          target_commitish: ${{ github.sha }}
+          name: 닷바이블 ${{ env.V }}
+          make_latest: true
+          body: |
+            ## 닷바이블 (dotBible) ${{ env.V }}
+            어머니를 위한 큰 글씨 · 듣는 성경
+
+            - **dotBible-${{ env.V }}.apk** — 휴대폰에서 받아 바로 설치
+            - 테스트판이 깔려 있으면 그 위에 덮어 설치되고, 읽은 기록은 그대로 남습니다.
+          files: dotBible-${{ env.V }}.apk
