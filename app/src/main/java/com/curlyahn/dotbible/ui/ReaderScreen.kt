@@ -53,9 +53,9 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
         if (!bookMode && state.playing && playing != null) ref = playing
     }
     val verses = remember(ref) { app.bible.verses(ref.book, ref.chapter) }
-    // 성경책 보기: KRV(개역개정) / BOTH(개역개정+NIV) / NIV
+    // 성경책 보기: KRV(개역개정) / BOTH(개역개정+NIV)
     val bookView by app.store.bookView.collectAsState()
-    val mode = if (bookMode) bookView else "KRV"
+    val mode = if (bookMode && bookView == "BOTH") "BOTH" else "KRV"
     val niv = remember(ref, mode) { if (mode == "KRV") emptyList() else app.bible.verses(ref.book, ref.chapter, "NIV") }
     val nivBy = remember(niv) { niv.associateBy { it.number } }
     val shown = if (mode == "NIV") niv else verses
@@ -122,7 +122,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
         },
         bottomBar = {
             if (bookMode) BookControls(
-                view = bookView,
+                view = mode,
                 onPick = { app.store.setBookView(it); selected = emptySet(); anchor = null },
                 onPrev = { app.bible.previous(ref)?.let { ref = it } },
                 onNext = { app.bible.next(ref)?.let { ref = it } }
@@ -335,7 +335,7 @@ private fun ChapterEnd(
 /** 고른 절의 회색 음영 */
 private val PickedGray = Color(0xFFE6E1DC)
 
-/** 성경책 아래 줄: < 개역개정 | 개역개정+NIV | NIV > */
+/** 성경책 아래 줄: < 개역개정 | 개역개정+NIV > */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BookControls(view: String, onPick: (String) -> Unit, onPrev: () -> Unit, onNext: () -> Unit) {
@@ -346,7 +346,7 @@ private fun BookControls(view: String, onPick: (String) -> Unit, onPrev: () -> U
         ) {
             ArrowButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "이전 장", onPrev)
             ChoiceRow(
-                listOf("KRV" to "개역개정", "BOTH" to "개역개정+NIV", "NIV" to "NIV"), view,
+                listOf("KRV" to "개역개정", "BOTH" to "개역개정+NIV"), view,
                 modifier = Modifier.weight(1f).padding(horizontal = 4.dp)
             ) { onPick(it) }
             ArrowButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, "다음 장", onNext)
