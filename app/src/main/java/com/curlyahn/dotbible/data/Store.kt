@@ -47,6 +47,10 @@ class Store(context: Context) {
     private val _voice = MutableStateFlow(loadVoice())
     val voice: StateFlow<VoiceSettings> = _voice.asStateFlow()
 
+    /** 이 휴대폰에만 있는 인사말 (설정 맨 위). 비어 있으면 안 보임 */
+    val dedication: String get() = p.getString("dedication", "") ?: ""
+    fun setDedication(text: String) { p.edit().putString("dedication", text).apply() }
+
     val hasPosition: Boolean get() = _position.value.savedAt > 0
 
     fun savePosition(book: Int, chapter: Int, verse: Int) {

@@ -52,7 +52,7 @@ fun HelpScreen(back: () -> Unit) {
             HorizontalDivider()
             Column {
                 Text("닷바이블 (dotBible)", fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                Text("어머니께 드리는 큰 글씨 듣는 성경", fontSize = 19.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("큰 글씨로 읽고 듣는 성경", fontSize = 19.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (version.isNotBlank()) Text("버전 $version", fontSize = 17.sp)
                 Text("만든 이: curlyahn@hanmail.net", fontSize = 17.sp)
             }

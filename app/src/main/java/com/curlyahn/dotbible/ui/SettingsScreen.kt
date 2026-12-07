@@ -57,32 +57,45 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
 
     val context = LocalContext.current
     var photo by remember { mutableStateOf(app.photo.load()?.asImageBitmap()) }
-    var photoMenu by remember { mutableStateOf(false) }
+    var dedication by remember { mutableStateOf(app.store.dedication) }
+    var setupOpen by remember { mutableStateOf(false) }
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             runCatching { app.photo.save(context, uri) }
             photo = app.photo.load()?.asImageBitmap()
         }
     }
-    if (photoMenu) {
+    if (setupOpen) {
+        var draft by remember { mutableStateOf(dedication) }
         AlertDialog(
-            onDismissRequest = { photoMenu = false },
-            title = { Text("사진", fontSize = 24.sp) },
-            text = { Text("이 휴대폰에만 저장되는 사진이에요.", fontSize = 19.sp) },
+            onDismissRequest = { setupOpen = false },
+            title = { Text("이 휴대폰의 인사말", fontSize = 24.sp) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("여기 넣은 글과 사진은 이 휴대폰에만 저장되고, 설정 맨 위에 보여요. 비워 두면 아무것도 보이지 않아요.",
+                        fontSize = 17.sp, lineHeight = 25.sp)
+                    OutlinedTextField(
+                        value = draft, onValueChange = { draft = it },
+                        label = { Text("인사말") }, placeholder = { Text("예: 사랑하는 어머니께") },
+                        textStyle = LocalTextStyle.current.copy(fontSize = 19.sp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = {
+                            pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }) { Text(if (photo == null) "사진 넣기" else "사진 바꾸기", fontSize = 17.sp) }
+                        if (photo != null) OutlinedButton(onClick = { app.photo.delete(); photo = null }) {
+                            Text("사진 빼기", fontSize = 17.sp)
+                        }
+                    }
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
-                    photoMenu = false
-                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                }) { Text(if (photo == null) "사진 넣기" else "사진 바꾸기", fontSize = 20.sp) }
+                    app.store.setDedication(draft.trim()); dedication = draft.trim(); setupOpen = false
+                }) { Text("저장", fontSize = 20.sp) }
             },
-            dismissButton = {
-                Row {
-                    if (photo != null) TextButton(onClick = { photoMenu = false; app.photo.delete(); photo = null }) {
-                        Text("사진 빼기", fontSize = 20.sp)
-                    }
-                    TextButton(onClick = { photoMenu = false }) { Text("닫기", fontSize = 20.sp) }
-                }
-            }
+            dismissButton = { TextButton(onClick = { setupOpen = false }) { Text("닫기", fontSize = 20.sp) } }
         )
     }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -131,13 +144,13 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
             contentPadding = PaddingValues(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // ── 헌정 문구 ──
-            // 사진은 앱에 들어 있지 않음. 이 카드를 길게 누르면 휴대폰 사진에서 골라 넣고(이 폰에만 저장), 다시 길게 누르면 바꾸거나 뺌
-            item {
+            // ── 이 휴대폰에만 있는 인사말·사진 (앱에는 들어 있지 않음) ──
+            // 맨 아래 '만든 이'를 길게 누르면 넣거나 바꿀 수 있음
+            if (dedication.isNotBlank() || photo != null) item {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                     modifier = Modifier.fillMaxWidth()
-                        .combinedClickable(onClick = {}, onLongClick = { photoMenu = true })
+                        .combinedClickable(onClick = {}, onLongClick = { setupOpen = true })
                 ) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp),
@@ -146,7 +159,7 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
                         photo?.let { bmp ->
                             Image(
                                 bitmap = bmp,
-                                contentDescription = "박영옥 권사님",
+                                contentDescription = null,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.size(92.dp).clip(CircleShape)
                                     .border(3.dp, Spring.Coral, CircleShape)
@@ -154,7 +167,7 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
                             Spacer(Modifier.width(16.dp))
                         }
                         Text(
-                            "사랑하는 박영옥 권사님을 위해 아들이...",
+                            dedication,
                             fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             textAlign = if (photo == null) TextAlign.Center else TextAlign.Start,
@@ -254,7 +267,10 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
                 Text(
                     "만든 이  curlyahn@hanmail.net",
                     fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                        .combinedClickable(onClick = {}, onLongClick = { setupOpen = true })
+                        .padding(vertical = 8.dp)
                 )
                 Spacer(Modifier.height(24.dp))
             }
