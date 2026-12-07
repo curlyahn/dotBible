@@ -48,8 +48,8 @@ fun HomeScreen(app: DotBibleApp, go: (Screen) -> Unit) {
         }
     ) { pad ->
         Column(
-            Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // ── 이어서 듣기 ─────────────────────────
             Card(
@@ -57,7 +57,7 @@ fun HomeScreen(app: DotBibleApp, go: (Screen) -> Unit) {
                 colors = CardDefaults.cardColors(containerColor = Spring.Peach),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val playingRef = state.ref
                     val (label, place) = if (state.playing && playingRef != null) {
                         "지금 읽어드리는 곳" to app.bible.title(playingRef) + if (state.verse > 0) " ${state.verse}절" else ""
@@ -66,22 +66,22 @@ fun HomeScreen(app: DotBibleApp, go: (Screen) -> Unit) {
                     } else {
                         "처음 시작하기" to app.bible.title(pos.ref)
                     }
-                    Text(label, fontSize = 20.sp, fontWeight = FontWeight.Medium, color = Spring.PeachSub)
-                    Text(place, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Spring.PeachInk)
+                    Text(label, fontSize = 18.sp, fontWeight = FontWeight.Medium, color = Spring.PeachSub)
+                    Text(place, fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.ExtraBold, color = Spring.PeachInk)
                     if (!state.playing && app.store.hasPosition) {
-                        Text(whenText(pos.savedAt), fontSize = 18.sp, color = Spring.PeachSub)
+                        Text(whenText(pos.savedAt), fontSize = 16.sp, color = Spring.PeachSub)
                     }
 
                     if (state.playing) {
-                        BigButton("잠시 멈춤", Icons.Default.Pause, Modifier.fillMaxWidth(), height = 92.dp, fontSize = 28) {
+                        BigButton("잠시 멈춤", Icons.Default.Pause, Modifier.fillMaxWidth(), height = 76.dp, fontSize = 28) {
                             app.player.pause()
                         }
                     } else {
-                        BigButton("이어서 듣기", Icons.Default.PlayArrow, Modifier.fillMaxWidth(), height = 92.dp, fontSize = 28) {
+                        BigButton("이어서 듣기", Icons.Default.PlayArrow, Modifier.fillMaxWidth(), height = 76.dp, fontSize = 28) {
                             app.player.resume()
                         }
                     }
-                    BigButton("이어서 읽기", Icons.AutoMirrored.Filled.MenuBook, Modifier.fillMaxWidth(), filled = false, contentColor = Spring.CoralText) {
+                    BigButton("이어서 읽기", Icons.AutoMirrored.Filled.MenuBook, Modifier.fillMaxWidth(), filled = false, height = 58.dp, contentColor = Spring.CoralText) {
                         go(Screen.Reader(state.ref?.takeIf { state.playing } ?: pos.ref))
                     }
                     if (state.playing) SleepTimerRow(app, state.sleepAt)
@@ -105,7 +105,7 @@ fun HomeScreen(app: DotBibleApp, go: (Screen) -> Unit) {
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("통독 진도", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         val complete = done.size == total
@@ -118,27 +118,26 @@ fun HomeScreen(app: DotBibleApp, go: (Screen) -> Unit) {
                         Spacer(Modifier.width(8.dp))
                         Text(percent(done.size, total), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Spring.CoralText)
                     }
-                    ProgressBar(done.size.toFloat() / total, height = 18.dp)
-                    Text("전체 ${total}장 중 ${done.size}장", fontSize = 19.sp)
+                    ProgressBar(done.size.toFloat() / total, height = 14.dp)
+                    Text("전체 ${total}장 중 ${done.size}장", fontSize = 17.sp)
                     val today = LocalDate.now().toEpochDay()
                     val todayCount = done.values.count { it == today }
                     val weekCount = done.values.count { it > today - 7 }
-                    Text("오늘 ${todayCount}장 · 최근 7일 ${weekCount}장", fontSize = 19.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("오늘 ${todayCount}장 · 최근 7일 ${weekCount}장", fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BigButton("성경 목록", Icons.Default.List, Modifier.weight(1f), fontSize = 20, container = Spring.Butter, contentColor = Spring.ButterInk) { go(Screen.Books) }
-                BigButton("진도표", Icons.Default.CheckCircle, Modifier.weight(1f), fontSize = 20, container = Spring.Mint, contentColor = Spring.MintInk) { go(Screen.Progress) }
+                BigButton("성경 목록", Icons.Default.List, Modifier.weight(1f), height = 60.dp, fontSize = 20, container = Spring.Butter, contentColor = Spring.ButterInk) { go(Screen.Books) }
+                BigButton("진도표", Icons.Default.CheckCircle, Modifier.weight(1f), height = 60.dp, fontSize = 20, container = Spring.Mint, contentColor = Spring.MintInk) { go(Screen.Progress) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BigButton("찬송가", Icons.Default.MusicNote, Modifier.weight(1f), fontSize = 20,
+                BigButton("찬송가", Icons.Default.MusicNote, Modifier.weight(1f), height = 60.dp, fontSize = 20,
                     container = Spring.Rose, contentColor = Spring.RoseInk) { go(Screen.Hymns) }
-                BigButton("설정", Icons.Default.Settings, Modifier.weight(1f), filled = false, fontSize = 20) {
+                BigButton("설정", Icons.Default.Settings, Modifier.weight(1f), filled = false, height = 60.dp, fontSize = 20) {
                     go(Screen.Settings)
                 }
             }
-            Spacer(Modifier.height(12.dp))
         }
     }
 }

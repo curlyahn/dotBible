@@ -1,9 +1,7 @@
 package com.curlyahn.dotbible.data
 
 import android.content.Context
-import android.net.Uri
 import org.json.JSONObject
-import java.io.File
 
 data class Hymn(
     val no: Int,
@@ -15,20 +13,14 @@ data class Hymn(
     val chorus: String?
 )
 
-/**
- * 찬송가 가사. 앱에는 들어 있지 않고, 휴대폰에서 찬송가 파일(hymns.json)을 불러오면
- * 이 휴대폰 안(앱 전용 공간)에만 저장됩니다.
- */
-class Hymns(context: Context) {
-    private val file = File(context.filesDir, "hymns.json")
-
+/** 새찬송가 645곡 가사 (앱에 들어 있는 assets/hymns.json) */
+class Hymns(private val context: Context) {
     @Volatile private var cache: List<Hymn>? = null
 
-    val loaded: Boolean get() = file.exists()
-
-    /** 처음 부를 때 파일을 읽음 (화면에서는 IO 스레드에서 부르기) */
-    fun all(): List<Hymn> = cache ?: (if (file.exists()) runCatching { parse(file.readText()) }.getOrDefault(emptyList()) else emptyList())
-        .also { cache = it }
+    /** 처음 부를 때 읽음 (화면에서는 IO 스레드에서 부르기) */
+    fun all(): List<Hymn> = cache ?: runCatching {
+        parse(context.assets.open("hymns.json").use { it.readBytes().toString(Charsets.UTF_8) })
+    }.getOrDefault(emptyList()).also { cache = it }
 
     fun get(no: Int): Hymn? = all().firstOrNull { it.no == no }
 
@@ -41,18 +33,6 @@ class Hymns(context: Context) {
             h !in byTitle && (h.verses + listOfNotNull(h.chorus)).any { it.replace(" ", "").contains(key) }
         }
         return byTitle + byText
-    }
-
-    /** 찬송가 파일을 불러와 저장. 돌려주는 값: 곡 수 */
-    fun importFrom(context: Context, uri: Uri): Int {
-        val text = context.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) }
-        val list = parse(text)
-        require(list.isNotEmpty()) { "찬송가가 없어요" }
-        val tmp = File(file.path + ".tmp")
-        tmp.writeText(text)
-        tmp.renameTo(file)
-        cache = list
-        return list.size
     }
 
     private fun parse(text: String): List<Hymn> {
