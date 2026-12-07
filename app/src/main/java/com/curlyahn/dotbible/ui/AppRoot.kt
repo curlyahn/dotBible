@@ -1,7 +1,10 @@
 package com.curlyahn.dotbible.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.curlyahn.dotbible.ui.theme.Spring
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -73,6 +76,8 @@ fun BigButton(
     filled: Boolean = true,
     height: Dp = 72.dp,
     fontSize: Int = 22,
+    container: Color? = null,     // 채운 버튼 바탕색 (없으면 코랄)
+    contentColor: Color? = null,
     onClick: () -> Unit
 ) {
     val content: @Composable RowScope.() -> Unit = {
@@ -83,10 +88,17 @@ fun BigButton(
         FitText(text, fontSize.sp, fontWeight = FontWeight.Bold)
     }
     if (filled) {
-        Button(onClick = onClick, modifier = modifier.heightIn(min = height), shape = MaterialTheme.shapes.large,
+        Button(onClick = onClick, modifier = modifier.heightIn(min = height), shape = RoundedCornerShape(20.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = container ?: MaterialTheme.colorScheme.primary,
+                contentColor = contentColor ?: MaterialTheme.colorScheme.onPrimary
+            ),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = if (container == null) 3.dp else 0.dp),
             contentPadding = ButtonPad, content = content)
     } else {
-        OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = height), shape = MaterialTheme.shapes.large,
+        OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = height), shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(2.dp, contentColor ?: Spring.Line),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = contentColor ?: Spring.CoralText),
             contentPadding = ButtonPad, content = content)
     }
 }
@@ -96,6 +108,8 @@ fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 14.
     LinearProgressIndicator(
         progress = { fraction.coerceIn(0f, 1f) },
         modifier = modifier.fillMaxWidth().height(height),
+        color = MaterialTheme.colorScheme.primary,
+        trackColor = Spring.Blush,
         drawStopIndicator = {},
         gapSize = 0.dp
     )

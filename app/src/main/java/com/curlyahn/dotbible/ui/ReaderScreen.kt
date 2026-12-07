@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.curlyahn.dotbible.DotBibleApp
 import com.curlyahn.dotbible.data.ChapterRef
+import com.curlyahn.dotbible.ui.theme.Spring
 
 /**
  * 큰 글씨로 한 장을 보여 줍니다.
@@ -107,7 +108,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                 Text(
                     app.bible.title(ref),
                     fontSize = (font + 6).sp, fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = Spring.CoralText,
                     modifier = Modifier.padding(vertical = 12.dp)
                 )
             }
@@ -137,7 +138,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                         Text(
                             "${v.number}",
                             fontSize = (font * 0.65f).sp, fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = Spring.CoralText,
                             modifier = Modifier.width((font * 1.6f).dp).padding(top = 4.dp)
                         )
                         Text(v.text, fontSize = font.sp, lineHeight = (font * 1.55f).sp, modifier = Modifier.weight(1f))

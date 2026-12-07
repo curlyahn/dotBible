@@ -1,36 +1,53 @@
 package com.curlyahn.dotbible.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-private val Brown = Color(0xFF5B3A29)
-private val Gold = Color(0xFFF2C14E)
+/** 시안 A '봄 아침' — 크림 바탕, 코랄 버튼, 노랑·연두 포인트 */
+object Spring {
+    val Cream = Color(0xFFFFF8F1)
+    val Ink = Color(0xFF3A2A22)
+    val Coral = Color(0xFFDD5E42)        // 버튼 바탕 (흰 글씨)
+    val CoralText = Color(0xFFC2462B)    // 크림 위 코랄 글씨
+    val Peach = Color(0xFFFFDCCB)        // 이어 듣기 카드
+    val PeachInk = Color(0xFF5A2416)
+    val PeachSub = Color(0xFF8A4A36)
+    val Blush = Color(0xFFFCE7DE)        // 진도 막대 바탕, 안 읽은 장
+    val Line = Color(0xFFF2C2AE)
+    val Butter = Color(0xFFFFE7A3)       // 성경 목록
+    val ButterInk = Color(0xFF5C4300)
+    val Mint = Color(0xFFD7F0DE)         // 진도표
+    val MintInk = Color(0xFF1F5A33)
+    val Highlight = Color(0xFFFFF0C2)    // 지금 읽는 절
+    val HighlightInk = Color(0xFF7A5A00)
+    val Gold = Color(0xFFE0A82E)         // 멈춘 곳 테두리
+    val Muted = Color(0xFF7A645A)
+}
 
-// 어르신이 보기 편하도록 대비를 높이고 글씨를 크게
+// 휴대폰이 다크 모드여도 어머니가 보시기 편하게 항상 밝은 화면
 private val Light = lightColorScheme(
-    primary = Brown, onPrimary = Color.White,
-    primaryContainer = Color(0xFFF3E3D3), onPrimaryContainer = Color(0xFF2B160B),
-    secondary = Color(0xFF8A6D1F), secondaryContainer = Color(0xFFFFE9A8), onSecondaryContainer = Color(0xFF2A2000),
-    background = Color(0xFFFFFCF5), surface = Color(0xFFFFFCF5),
-    onBackground = Color(0xFF1A1A1A), onSurface = Color(0xFF1A1A1A),
-    surfaceVariant = Color(0xFFEFE7DC), onSurfaceVariant = Color(0xFF4A4038)
-)
-private val Dark = darkColorScheme(
-    primary = Color(0xFFF0C8A8), onPrimary = Color(0xFF2B160B),
-    primaryContainer = Color(0xFF4A2E1F), onPrimaryContainer = Color(0xFFF3E3D3),
-    secondary = Gold, secondaryContainer = Color(0xFF5A4710), onSecondaryContainer = Color(0xFFFFE9A8)
+    primary = Spring.Coral, onPrimary = Color.White,
+    primaryContainer = Spring.Peach, onPrimaryContainer = Spring.PeachInk,
+    secondary = Spring.Gold, onSecondary = Color(0xFF3A2A00),
+    secondaryContainer = Spring.Highlight, onSecondaryContainer = Spring.HighlightInk,
+    tertiary = Spring.MintInk, tertiaryContainer = Spring.Mint, onTertiaryContainer = Spring.MintInk,
+    background = Spring.Cream, onBackground = Spring.Ink,
+    surface = Spring.Cream, onSurface = Spring.Ink,
+    surfaceVariant = Spring.Blush, onSurfaceVariant = Spring.Muted,
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color.White,
+    surfaceContainer = Color.White, surfaceContainerHigh = Color.White, surfaceContainerHighest = Color.White,
+    outline = Spring.Line, outlineVariant = Color(0xFFFBE3D6),
+    errorContainer = Color(0xFFFFDAD4), onErrorContainer = Color(0xFF5C1408)
 )
 
 private val Big = Typography().let { t ->
     t.copy(
-        headlineMedium = t.headlineMedium.copy(fontSize = 30.sp, fontWeight = FontWeight.Bold),
+        headlineMedium = t.headlineMedium.copy(fontSize = 30.sp, fontWeight = FontWeight.ExtraBold),
         titleLarge = t.titleLarge.copy(fontSize = 26.sp, fontWeight = FontWeight.Bold),
         titleMedium = t.titleMedium.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold),
         bodyLarge = t.bodyLarge.copy(fontSize = 21.sp, lineHeight = 31.sp),
@@ -42,6 +59,5 @@ private val Big = Typography().let { t ->
 
 @Composable
 fun DotBibleTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light, typography = Big, content = content)
+    MaterialTheme(colorScheme = Light, typography = Big, content = content)
 }
-
