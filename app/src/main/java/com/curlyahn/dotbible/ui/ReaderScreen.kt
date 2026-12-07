@@ -69,10 +69,10 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
     Scaffold(
         topBar = {
             BigTopBar(app.bible.title(ref), back) {
-                TextButton(onClick = { app.store.setFontSize(font - 2) }, modifier = Modifier.height(56.dp)) {
+                TextButton(onClick = { app.store.setFontSize(font - 2) }, modifier = Modifier.height(56.dp), contentPadding = PaddingValues(horizontal = 6.dp)) {
                     Text("가-", fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
-                TextButton(onClick = { app.store.setFontSize(font + 2) }, modifier = Modifier.height(56.dp)) {
+                TextButton(onClick = { app.store.setFontSize(font + 2) }, modifier = Modifier.height(56.dp), contentPadding = PaddingValues(horizontal = 6.dp)) {
                     Text("가+", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 }
             }
@@ -188,9 +188,10 @@ private fun ReaderControls(playing: Boolean, onPrev: () -> Unit, onNext: () -> U
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            OutlinedButton(onClick = onPrev, modifier = Modifier.height(64.dp)) {
-                Icon(Icons.Default.SkipPrevious, null, Modifier.size(28.dp)); Text("이전 장", fontSize = 19.sp)
+            OutlinedButton(onClick = onPrev, modifier = Modifier.weight(1f).height(64.dp), contentPadding = PaddingValues(horizontal = 6.dp)) {
+                Icon(Icons.Default.SkipPrevious, null, Modifier.size(26.dp)); FitText("이전 장", 19.sp)
             }
+            Spacer(Modifier.width(10.dp))
             FilledIconButton(onClick = onPlay, modifier = Modifier.size(84.dp), shape = CircleShape) {
                 Icon(
                     if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
@@ -198,8 +199,9 @@ private fun ReaderControls(playing: Boolean, onPrev: () -> Unit, onNext: () -> U
                     modifier = Modifier.size(52.dp)
                 )
             }
-            OutlinedButton(onClick = onNext, modifier = Modifier.height(64.dp)) {
-                Text("다음 장", fontSize = 19.sp); Icon(Icons.Default.SkipNext, null, Modifier.size(28.dp))
+            Spacer(Modifier.width(10.dp))
+            OutlinedButton(onClick = onNext, modifier = Modifier.weight(1f).height(64.dp), contentPadding = PaddingValues(horizontal = 6.dp)) {
+                FitText("다음 장", 19.sp); Icon(Icons.Default.SkipNext, null, Modifier.size(26.dp))
             }
         }
     }

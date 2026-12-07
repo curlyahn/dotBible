@@ -8,6 +8,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,7 +54,7 @@ fun AppRoot(app: DotBibleApp) {
 @Composable
 fun BigTopBar(title: String, back: (() -> Unit)?, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
-        title = { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = { FitText(title, 26.sp, fontWeight = FontWeight.Bold) },
         navigationIcon = {
             if (back != null) IconButton(onClick = back, modifier = Modifier.size(56.dp)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "뒤로", modifier = Modifier.size(32.dp))
@@ -74,15 +77,17 @@ fun BigButton(
 ) {
     val content: @Composable RowScope.() -> Unit = {
         if (icon != null) {
-            Icon(icon, null, modifier = Modifier.size((fontSize + 8).dp))
-            Spacer(Modifier.width(10.dp))
+            Icon(icon, null, modifier = Modifier.size((fontSize + 6).dp))
+            Spacer(Modifier.width(8.dp))
         }
-        Text(text, fontSize = fontSize.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        FitText(text, fontSize.sp, fontWeight = FontWeight.Bold)
     }
     if (filled) {
-        Button(onClick = onClick, modifier = modifier.heightIn(min = height), shape = MaterialTheme.shapes.large, content = content)
+        Button(onClick = onClick, modifier = modifier.heightIn(min = height), shape = MaterialTheme.shapes.large,
+            contentPadding = ButtonPad, content = content)
     } else {
-        OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = height), shape = MaterialTheme.shapes.large, content = content)
+        OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = height), shape = MaterialTheme.shapes.large,
+            contentPadding = ButtonPad, content = content)
     }
 }
 
@@ -107,4 +112,37 @@ fun percent(n: Int, total: Int): String {
     if (total == 0) return "0%"
     val p = n * 100.0 / total
     return if (p > 0 && p < 1) String.format("%.1f%%", p) else "${p.toInt()}%"
+}
+
+private val ButtonPad = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+
+/**
+ * 한 줄 글자. 칸보다 길면 글자 크기를 조금씩 줄여서 끝까지 다 보이게 합니다.
+ * (휴대폰마다 화면 폭과 시스템 글자 크기가 달라도 '성경 목…'처럼 잘리지 않도록)
+ */
+@Composable
+fun FitText(
+    text: String,
+    fontSize: TextUnit,
+    modifier: Modifier = Modifier,
+    fontWeight: FontWeight? = null,
+    color: Color = Color.Unspecified,
+    minFontSize: TextUnit = 12.sp
+) {
+    var size by remember(text, fontSize) { mutableStateOf(fontSize) }
+    var ready by remember(text, fontSize) { mutableStateOf(false) }
+    Text(
+        text,
+        fontSize = size,
+        fontWeight = fontWeight,
+        color = color,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Clip,
+        modifier = modifier.drawWithContent { if (ready) drawContent() },
+        onTextLayout = { r ->
+            if (r.didOverflowWidth && size.value > minFontSize.value) size = (size.value * 0.9f).sp
+            else ready = true
+        }
+    )
 }

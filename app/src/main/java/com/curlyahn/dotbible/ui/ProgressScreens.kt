@@ -65,7 +65,7 @@ private fun BookCard(book: Book, doneCount: Int, here: Boolean, onClick: () -> U
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(book.name, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1)
+                FitText(book.name, 23.sp, Modifier.weight(1f), fontWeight = FontWeight.Bold)
                 if (complete) Icon(Icons.Default.CheckCircle, "다 읽음", tint = MaterialTheme.colorScheme.primary)
             }
             Text("$doneCount / ${book.chapters}" + if (book.id == 19) "편" else "장", fontSize = 18.sp,
