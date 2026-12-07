@@ -31,6 +31,8 @@ sealed interface Screen {
     data object Progress : Screen
     data object Settings : Screen
     data object Help : Screen
+    data object Hymns : Screen
+    data class Hymn(val no: Int) : Screen
 }
 
 @Composable
@@ -49,6 +51,8 @@ fun AppRoot(app: DotBibleApp) {
         Screen.Progress -> ProgressScreen(app, back = ::back, openBook = { go(Screen.Chapters(it)) })
         Screen.Settings -> SettingsScreen(app, back = ::back, help = { go(Screen.Help) })
         Screen.Help -> HelpScreen(back = ::back)
+        Screen.Hymns -> HymnsScreen(app, back = ::back, open = { go(Screen.Hymn(it)) })
+        is Screen.Hymn -> HymnScreen(app, s.no, back = ::back)
     }
 }
 

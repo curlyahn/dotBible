@@ -131,8 +131,12 @@ fun HomeScreen(app: DotBibleApp, go: (Screen) -> Unit) {
                 BigButton("성경 목록", Icons.Default.List, Modifier.weight(1f), fontSize = 20, container = Spring.Butter, contentColor = Spring.ButterInk) { go(Screen.Books) }
                 BigButton("진도표", Icons.Default.CheckCircle, Modifier.weight(1f), fontSize = 20, container = Spring.Mint, contentColor = Spring.MintInk) { go(Screen.Progress) }
             }
-            BigButton("글자 크기 · 목소리", Icons.Default.Settings, Modifier.fillMaxWidth(), filled = false, fontSize = 20) {
-                go(Screen.Settings)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BigButton("찬송가", Icons.Default.MusicNote, Modifier.weight(1f), fontSize = 20,
+                    container = Spring.Rose, contentColor = Spring.RoseInk) { go(Screen.Hymns) }
+                BigButton("설정", Icons.Default.Settings, Modifier.weight(1f), filled = false, fontSize = 20) {
+                    go(Screen.Settings)
+                }
             }
             Spacer(Modifier.height(12.dp))
         }

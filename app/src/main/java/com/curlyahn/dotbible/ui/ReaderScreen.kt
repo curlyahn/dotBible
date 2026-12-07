@@ -182,7 +182,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
 }
 
 @Composable
-private fun ReaderControls(playing: Boolean, onPrev: () -> Unit, onNext: () -> Unit, onPlay: () -> Unit) {
+fun ReaderControls(playing: Boolean, onPrev: () -> Unit, onNext: () -> Unit, onPlay: () -> Unit) {
     Surface(tonalElevation = 6.dp, shadowElevation = 6.dp) {
         Row(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp),

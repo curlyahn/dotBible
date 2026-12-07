@@ -23,6 +23,8 @@ object Spring {
     val ButterInk = Color(0xFF5C4300)
     val Mint = Color(0xFFD7F0DE)         // 진도표
     val MintInk = Color(0xFF1F5A33)
+    val Rose = Color(0xFFFFE3EE)         // 찬송가
+    val RoseInk = Color(0xFF8A1F4D)
     val Highlight = Color(0xFFFFF0C2)    // 지금 읽는 절
     val HighlightInk = Color(0xFF7A5A00)
     val Gold = Color(0xFFE0A82E)         // 멈춘 곳 테두리
