@@ -24,6 +24,12 @@ import com.curlyahn.dotbible.DotBibleApp
 import com.curlyahn.dotbible.data.Book
 import com.curlyahn.dotbible.data.ChapterRef
 import com.curlyahn.dotbible.data.Liturgy
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.curlyahn.dotbible.ui.theme.Spring
 import androidx.compose.ui.graphics.Color
@@ -81,28 +87,59 @@ fun BooksScreen(app: DotBibleApp, back: () -> Unit, open: (Int) -> Unit) {
 private fun LiturgyTab(app: DotBibleApp) {
     val font by app.store.fontSize.collectAsState()
     val texts = remember { Liturgy.all(app.bible) }
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        items(texts, key = { it.title }) { t ->
-            Card(
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.5.dp, Spring.Line)
-            ) {
-                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(t.title, fontSize = (font + 2).sp, fontWeight = FontWeight.ExtraBold, color = Spring.CoralText)
-                    if (t.source.isNotBlank()) Text(t.source, fontSize = 16.sp, color = Spring.Muted)
-                    HorizontalDivider(color = Spring.Blush, thickness = 2.dp)
-                    t.lines.forEach { line ->
-                        Text(line, fontSize = font.sp, lineHeight = (font * 1.5f).sp)
-                    }
-                }
+    val prayer = texts[0]
+    val prayerText = remember { prayer.lines.joinToString(" ") }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // 주기도문이 (출처 줄 빼고) 한 화면에 다 들어오도록 글씨를 필요한 만큼 줄임
+        val widthPx = with(density) { (maxWidth - 32.dp - 28.dp - 4.dp).roundToPx() }
+        val budgetPx = with(density) { (maxHeight - 32.dp - 28.dp - 64.dp).roundToPx() }
+        val prayerFont = remember(font, widthPx, budgetPx) {
+            var f = font
+            while (f > 14f) {
+                val h = measurer.measure(
+                    prayerText,
+                    style = TextStyle(fontSize = f.sp, lineHeight = (f * 1.5f).sp, textAlign = TextAlign.Justify),
+                    constraints = Constraints(maxWidth = widthPx.coerceAtLeast(1))
+                ).size.height
+                if (h <= budgetPx) break
+                f -= 1f
             }
+            f
         }
-        item { Text("개역개정", fontSize = 15.sp, color = Spring.Muted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End) }
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            LiturgyCard(prayer.title, prayer.source) {
+                // 한 문단으로 이어 쓰고 양쪽 정렬 → 오른쪽 들쭉날쭉한 빈칸 없음
+                Text(prayerText, fontSize = prayerFont.sp, lineHeight = (prayerFont * 1.5f).sp, textAlign = TextAlign.Justify)
+            }
+            val creed = texts[1]
+            LiturgyCard(creed.title, creed.source) {
+                creed.lines.forEach { line -> Text(line, fontSize = font.sp, lineHeight = (font * 1.5f).sp) }
+            }
+            Text("개역개정", fontSize = 15.sp, color = Spring.Muted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        }
+    }
+}
+
+@Composable
+private fun LiturgyCard(title: String, source: String, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.5.dp, Spring.Line)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Spring.CoralText)
+            HorizontalDivider(color = Spring.Blush, thickness = 2.dp)
+            content()
+            if (source.isNotBlank()) Text(source, fontSize = 15.sp, color = Spring.Muted,
+                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        }
     }
 }
 
