@@ -76,16 +76,17 @@ fun BooksScreen(app: DotBibleApp, back: () -> Unit, open: (Int) -> Unit) {
     }
 }
 
-/** 예배문 탭: 사도신경·주기도문 (새번역) 큰 글씨 */
+/** 예배문 탭: 주기도문·사도신경 (개역개정) 큰 글씨 */
 @Composable
 private fun LiturgyTab(app: DotBibleApp) {
     val font by app.store.fontSize.collectAsState()
+    val texts = remember { Liturgy.all(app.bible) }
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        items(Liturgy.all, key = { it.title }) { t ->
+        items(texts, key = { it.title }) { t ->
             Card(
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -93,14 +94,15 @@ private fun LiturgyTab(app: DotBibleApp) {
             ) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(t.title, fontSize = (font + 2).sp, fontWeight = FontWeight.ExtraBold, color = Spring.CoralText)
+                    if (t.source.isNotBlank()) Text(t.source, fontSize = 16.sp, color = Spring.Muted)
                     HorizontalDivider(color = Spring.Blush, thickness = 2.dp)
                     t.lines.forEach { line ->
-                        Text(line, fontSize = font.sp, lineHeight = (font * 1.55f).sp)
+                        Text(line, fontSize = font.sp, lineHeight = (font * 1.5f).sp)
                     }
                 }
             }
         }
-        item { Text("새번역", fontSize = 15.sp, color = Spring.Muted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End) }
+        item { Text("개역개정", fontSize = 15.sp, color = Spring.Muted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End) }
     }
 }
 
