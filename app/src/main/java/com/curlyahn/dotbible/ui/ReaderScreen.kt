@@ -189,8 +189,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                     }
                     Row(
                         Modifier.fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(
                                 when {
                                     now -> MaterialTheme.colorScheme.secondaryContainer
@@ -212,7 +211,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                                     anchor = v.number
                                 }) else null
                             )
-                            .padding(horizontal = 8.dp, vertical = 8.dp)
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
                     ) {
                         Text(
                             "${v.number}",
