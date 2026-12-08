@@ -88,7 +88,8 @@ private fun LiturgyTab(app: DotBibleApp) {
     val font by app.store.fontSize.collectAsState()
     val texts = remember { Liturgy.all(app.bible) }
     val prayer = texts[0]
-    val prayerText = remember { prayer.lines.joinToString(" ") }
+    // 글자 사이에 보이지 않는 줄바꿈 자리(\u200B)를 넣어, 낱말 중간에서도 줄이 바뀌게 → 오른쪽 빈칸 없이 자연스럽게
+    val prayerText = remember { prayer.lines.joinToString(" ").toList().joinToString("\u200B") }
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
 
@@ -101,7 +102,7 @@ private fun LiturgyTab(app: DotBibleApp) {
             while (f > 14f) {
                 val h = measurer.measure(
                     prayerText,
-                    style = TextStyle(fontSize = f.sp, lineHeight = (f * 1.5f).sp, textAlign = TextAlign.Justify),
+                    style = TextStyle(fontSize = f.sp, lineHeight = (f * 1.5f).sp),
                     constraints = Constraints(maxWidth = widthPx.coerceAtLeast(1))
                 ).size.height
                 if (h <= budgetPx) break
@@ -114,8 +115,7 @@ private fun LiturgyTab(app: DotBibleApp) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             LiturgyCard(prayer.title, prayer.source) {
-                // 한 문단으로 이어 쓰고 양쪽 정렬 → 오른쪽 들쭉날쭉한 빈칸 없음
-                Text(prayerText, fontSize = prayerFont.sp, lineHeight = (prayerFont * 1.5f).sp, textAlign = TextAlign.Justify)
+                Text(prayerText, fontSize = prayerFont.sp, lineHeight = (prayerFont * 1.5f).sp)
             }
             val creed = texts[1]
             LiturgyCard(creed.title, creed.source) {
