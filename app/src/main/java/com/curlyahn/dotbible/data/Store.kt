@@ -111,8 +111,8 @@ class Store(context: Context) {
      */
     fun importJson(text: String, importMemory: (JSONObject) -> Unit = {}): Int {
         val o = JSONObject(text)
-        o.optJSONObject("memory")?.let(importMemory)
         require(o.optString("app") == "dotBible") { "닷바이블 기록 파일이 아니에요" }
+        o.optJSONObject("memory")?.let(importMemory)   // 암송: 직접 만든 세트·추가한 구절·외운 기록
 
         val incoming = mutableMapOf<Int, Long>()
         o.optJSONObject("done")?.let { d ->

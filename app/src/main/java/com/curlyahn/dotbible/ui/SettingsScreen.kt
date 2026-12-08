@@ -205,7 +205,7 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
             item {
                 SettingBox("휴대폰 바꿀 때 기록 옮기기") {
                     Text(
-                        "읽은 장·몇 독·멈춘 곳·암송 기록을 파일 하나로 저장합니다. 구글 드라이브나 카톡 '나에게 보내기'로 새 휴대폰에 옮긴 뒤 '불러오기'를 누르세요. " +
+                        "읽은 장·몇 독·멈춘 곳과, 암송의 직접 만든 세트·추가한 구절·외운 기록을 파일 하나로 저장합니다(목소리 녹음은 빠져요). 구글 드라이브나 카톡 '나에게 보내기'로 새 휴대폰에 옮긴 뒤 '불러오기'를 누르세요. " +
                             "불러와도 지금 기록은 지워지지 않고 합쳐집니다.",
                         fontSize = 17.sp, lineHeight = 26.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

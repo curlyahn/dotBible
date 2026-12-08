@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 안드로이드 11 이하 백업: 기록·설정·인사말 사진·암송 (목소리 녹음은 용량 때문에 제외) -->
 <full-backup-content>
     <include domain="sharedpref" path="." />
+    <include domain="file" path="dedication.jpg" />
     <include domain="file" path="memory.json" />
-    <include domain="file" path="recordings/" />
 </full-backup-content>

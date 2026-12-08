@@ -5,7 +5,7 @@
         <include domain="sharedpref" path="." />
         <include domain="file" path="dedication.jpg" />
         <include domain="file" path="memory.json" />
-        <include domain="file" path="recordings/" />
+        <!-- 목소리 녹음은 빼기: 구글 백업은 앱당 25MB까지라 녹음이 쌓이면 백업 전체가 실패할 수 있음 -->
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="." />
