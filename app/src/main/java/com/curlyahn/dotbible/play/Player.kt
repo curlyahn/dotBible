@@ -166,6 +166,6 @@ class Player(private val context: Context, private val bible: Bible, private val
         sleepJob?.cancel(); sleepJob = null
         audio.abandonAudioFocusRequest(focusRequest)
         _state.value = _state.value.copy(playing = false, sleepAt = null)
-        PlaybackService.stop(context)
+        // 서비스는 끄지 않음: 알림창에 '재생' 버튼이 남아 거기서 이어 들을 수 있게 (알림을 밀면 끝남)
     }
 }
