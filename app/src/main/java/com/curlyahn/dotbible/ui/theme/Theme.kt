@@ -25,6 +25,8 @@ object Spring {
     val MintInk = Color(0xFF1F5A33)
     val Rose = Color(0xFFFFE3EE)         // 찬송가
     val RoseInk = Color(0xFF8A1F4D)
+    val Sky = Color(0xFFDDEBFF)          // 말씀 암송
+    val SkyInk = Color(0xFF1F4A7A)
     val Highlight = Color(0xFFFFF0C2)    // 지금 읽는 절
     val HighlightInk = Color(0xFF7A5A00)
     val Gold = Color(0xFFE0A82E)         // 멈춘 곳 테두리

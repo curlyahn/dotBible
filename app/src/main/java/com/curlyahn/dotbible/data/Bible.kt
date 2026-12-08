@@ -63,6 +63,17 @@ class Bible(context: Context) {
             buildList { while (c.moveToNext()) add(Verse(c.getInt(0), c.getString(1))) }
         }
 
+    /** 책 이름·약어("요", "요한복음", "롬")로 책 번호 찾기. 공백·점은 무시 */
+    fun findBookId(alias: String): Int? =
+        db.rawQuery("SELECT book_id FROM book_aliases WHERE alias=?", arrayOf(alias.replace(Regex("[\\s.]"), "").lowercase()))
+            .use { c -> if (c.moveToFirst()) c.getInt(0) else null }
+
+    /** 한 장 안의 몇몇 절 (예: [9,10]) */
+    fun versesIn(book: Int, chapter: Int, numbers: List<Int>): List<Verse> {
+        val set = numbers.toSet()
+        return verses(book, chapter).filter { it.number in set }
+    }
+
     fun next(ref: ChapterRef): ChapterRef? = when {
         ref.chapter < book(ref.book).chapters -> ChapterRef(ref.book, ref.chapter + 1)
         ref.book < 66 -> ChapterRef(ref.book + 1, 1)

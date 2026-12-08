@@ -147,9 +147,8 @@ fun HomeScreen(app: DotBibleApp, go: (Screen) -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 BigButton("찬송가", Icons.Default.MusicNote, Modifier.weight(1f), height = 60.dp, fontSize = 20,
                     container = Spring.Rose, contentColor = Spring.RoseInk) { go(Screen.Hymns) }
-                BigButton("설정", Icons.Default.Settings, Modifier.weight(1f), filled = false, height = 60.dp, fontSize = 20) {
-                    go(Screen.Settings)
-                }
+                BigButton("암송", Icons.Default.RecordVoiceOver, Modifier.weight(1f), height = 60.dp, fontSize = 20,
+                    container = Spring.Sky, contentColor = Spring.SkyInk) { go(Screen.Verses) }
             }
         }
     }

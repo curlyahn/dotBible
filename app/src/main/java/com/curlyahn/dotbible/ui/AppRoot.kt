@@ -33,6 +33,10 @@ sealed interface Screen {
     data object Help : Screen
     data object Hymns : Screen
     data class Hymn(val no: Int) : Screen
+    data object Verses : Screen
+    data class VerseDeck(val deckId: String) : Screen
+    data class VerseAdd(val deckId: String = "") : Screen
+    data class VersePractice(val cardId: Long) : Screen
 }
 
 @Composable
@@ -53,6 +57,11 @@ fun AppRoot(app: DotBibleApp) {
         Screen.Help -> HelpScreen(app, back = ::back)
         Screen.Hymns -> HymnsScreen(app, back = ::back, open = { go(Screen.Hymn(it)) })
         is Screen.Hymn -> HymnScreen(app, s.no, back = ::back)
+        Screen.Verses -> VerseHomeScreen(app, back = ::back, openDeck = { go(Screen.VerseDeck(it)) }, addCard = { go(Screen.VerseAdd()) })
+        is Screen.VerseDeck -> VerseDeckScreen(app, s.deckId, back = ::back,
+            practice = { go(Screen.VersePractice(it)) }, addCard = { go(Screen.VerseAdd(s.deckId)) })
+        is Screen.VerseAdd -> VerseAddScreen(app, s.deckId, back = ::back, added = { back(); go(Screen.VersePractice(it)) })
+        is Screen.VersePractice -> VersePracticeScreen(app, s.cardId, back = ::back)
     }
 }
 

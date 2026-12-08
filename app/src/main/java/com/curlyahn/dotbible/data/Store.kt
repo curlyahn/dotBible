@@ -89,7 +89,7 @@ class Store(context: Context) {
     }
 
     /** 휴대폰을 바꿀 때 옮길 기록 파일 (JSON) */
-    fun exportJson(): String {
+    fun exportJson(memory: JSONObject? = null): String {
         val pos = _position.value
         return JSONObject()
             .put("app", "dotBible").put("format", 1)
@@ -99,6 +99,7 @@ class Store(context: Context) {
             .put("rounds", _rounds.value)
             .put("done", JSONObject().apply { _done.value.toSortedMap().forEach { (k, d) -> put(k.toString(), d) } })
             .put("fontSize", _fontSize.value.toDouble())
+            .apply { if (memory != null) put("memory", memory) }   // 말씀 암송 기록
             .toString(2)
     }
 
@@ -108,8 +109,9 @@ class Store(context: Context) {
      * - 몇 독은 큰 쪽, 멈춘 위치는 더 최근 것
      * 돌려주는 값: 새로 더해진 장 수. 파일이 맞지 않으면 예외
      */
-    fun importJson(text: String): Int {
+    fun importJson(text: String, importMemory: (JSONObject) -> Unit = {}): Int {
         val o = JSONObject(text)
+        o.optJSONObject("memory")?.let(importMemory)
         require(o.optString("app") == "dotBible") { "닷바이블 기록 파일이 아니에요" }
 
         val incoming = mutableMapOf<Int, Long>()

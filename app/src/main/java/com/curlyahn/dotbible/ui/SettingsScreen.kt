@@ -62,14 +62,14 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
     var notice by remember { mutableStateOf<String?>(null) }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) notice = runCatching {
-            context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(app.store.exportJson().toByteArray()) }
+            context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(app.store.exportJson(app.memory.exportJson()).toByteArray()) }
             "기록을 저장했어요. 이 파일을 새 휴대폰으로 옮겨 '불러오기'를 누르세요."
         }.getOrElse { "저장하지 못했어요: ${it.message}" }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) notice = runCatching {
             val text = context.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) }
-            val added = app.store.importJson(text)
+            val added = app.store.importJson(text) { app.memory.importJson(it) }
             "기록을 불러왔어요. 새로 더해진 장: ${added}장"
         }.getOrElse { "불러오지 못했어요. 닷바이블에서 내보낸 기록 파일이 맞는지 확인해 주세요." }
     }
@@ -205,7 +205,7 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
             item {
                 SettingBox("휴대폰 바꿀 때 기록 옮기기") {
                     Text(
-                        "읽은 장·몇 독·멈춘 곳을 파일 하나로 저장합니다. 구글 드라이브나 카톡 '나에게 보내기'로 새 휴대폰에 옮긴 뒤 '불러오기'를 누르세요. " +
+                        "읽은 장·몇 독·멈춘 곳·암송 기록을 파일 하나로 저장합니다. 구글 드라이브나 카톡 '나에게 보내기'로 새 휴대폰에 옮긴 뒤 '불러오기'를 누르세요. " +
                             "불러와도 지금 기록은 지워지지 않고 합쳐집니다.",
                         fontSize = 17.sp, lineHeight = 26.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
