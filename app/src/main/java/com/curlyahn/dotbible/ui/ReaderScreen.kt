@@ -31,6 +31,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 
 /**
  * 큰 글씨로 한 장을 보여 줍니다.
@@ -205,14 +208,17 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                             )
                             .padding(horizontal = 8.dp, vertical = 2.dp)
                     ) {
-                        Text(
-                            "${v.number}",
-                            fontSize = (font * 0.65f).sp, fontWeight = FontWeight.Bold,
-                            color = Spring.CoralText,
-                            modifier = Modifier.width((font * 1.6f).dp).padding(top = 4.dp)
-                        )
                         Column(Modifier.weight(1f)) {
-                            Text(v.text, fontSize = font.sp, lineHeight = (font * 1.55f).sp)
+                            // 절 번호 바로 뒤에 본문을 이어 써서, 둘째 줄부터는 번호 밑 공간까지 채움
+                            Text(
+                                buildAnnotatedString {
+                                    withStyle(SpanStyle(color = Spring.CoralText, fontWeight = FontWeight.Bold, fontSize = (font * 0.7f).sp)) {
+                                        append("${v.number} ")
+                                    }
+                                    append(v.text)
+                                },
+                                fontSize = font.sp, lineHeight = (font * 1.55f).sp
+                            )
                             // 개역개정+NIV: 한글 절 바로 밑에 영어 절
                             if (mode == "BOTH") nivBy[v.number]?.let { e ->
                                 Text(e.text, fontSize = (font * 0.85f).sp, lineHeight = (font * 0.85f * 1.5f).sp,
