@@ -108,9 +108,11 @@ fun HelpScreen(app: DotBibleApp, back: () -> Unit) {
                 Text("만든 이: curlyahn@hanmail.net", fontSize = 17.sp,
                     modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { setupOpen = true }))
             }
-            Section("성경 본문",
+            Section("저작권",
                 "성경전서 개역개정판 — 저작권: 대한성서공회\n" +
-                "가족이 개인적으로 읽기 위해 만든 앱입니다. 본문은 앱 안에 들어 있어 인터넷 없이 읽을 수 있습니다.")
+                "새찬송가 — 저작권: 한국찬송가공회\n\n" +
+                "이 앱은 판매용이 아니며, 가족과 가까운 지인들만 개인적으로 쓰기 위해 만든 비상업용 앱입니다. " +
+                "본문과 찬송가 가사는 앱 안에 들어 있어 인터넷 없이 볼 수 있습니다.")
             Section("개인정보",
                 "읽은 기록과 설정은 이 휴대폰에만 저장되며 어디로도 보내지 않습니다.")
         }
