@@ -34,6 +34,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineBreak
 
 /**
  * 큰 글씨로 한 장을 보여 줍니다.
@@ -215,9 +217,11 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
                                     withStyle(SpanStyle(color = Spring.CoralText, fontWeight = FontWeight.Bold, fontSize = (font * 0.7f).sp)) {
                                         append("${v.number} ")
                                     }
-                                    append(v.text)
+                                    append(fillLine(v.text))
                                 },
-                                fontSize = font.sp, lineHeight = (font * 1.55f).sp
+                                fontSize = font.sp, lineHeight = (font * 1.55f).sp,
+                                // 줄 끝까지 꽉 채우고 넘치는 글자만 다음 줄로
+                                style = TextStyle(lineBreak = LineBreak.Simple)
                             )
                             // 개역개정+NIV: 한글 절 바로 밑에 영어 절
                             if (mode == "BOTH") nivBy[v.number]?.let { e ->
@@ -367,4 +371,20 @@ private fun ArrowButton(icon: androidx.compose.ui.graphics.vector.ImageVector, l
             Icon(icon, label, tint = Spring.CoralText, modifier = Modifier.size(36.dp))
         }
     }
+}
+
+/**
+ * 안드로이드 15부터 한글은 띄어쓰기(어절) 단위로만 줄을 바꿔서 줄 끝에 빈 공간이 크게 남음.
+ * 한글 글자 사이마다 보이지 않는 줄바꿈 지점(ZWSP)을 넣어 글자 단위로 줄이 채워지게 함.
+ * 화면 표시용으로만 쓰고, 복사·듣기는 원문 그대로 씀.
+ */
+private fun fillLine(text: String): String {
+    val sb = StringBuilder(text.length * 2)
+    for (i in text.indices) {
+        val c = text[i]
+        sb.append(c)
+        val next = text.getOrNull(i + 1) ?: continue
+        if (c in '\uAC00'..'\uD7A3' && next in '\uAC00'..'\uD7A3') sb.append('\u200B')
+    }
+    return sb.toString()
 }
