@@ -30,6 +30,13 @@ jobs:
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk dotBible-debug.apk
 
+      # 릴리즈(축소) 빌드도 매번 확인해서 R8 문제를 미리 잡음
+      - name: Build release APK (check)
+        run: |
+          ./gradlew assembleRelease --stacktrace
+          ls -l dotBible-debug.apk app/build/outputs/apk/release/app-release.apk
+          unzip -l app/build/outputs/apk/release/app-release.apk | sort -k1 -n -r | head -8
+
       - uses: actions/upload-artifact@v4
         with:
           name: dotBible-debug-apk

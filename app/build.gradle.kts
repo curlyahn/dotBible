@@ -37,7 +37,10 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         release {
-            isMinifyEnabled = false
+            // 안 쓰는 코드·리소스를 빼서 몸집을 줄임 (assets 의 성경/찬송 DB는 그대로)
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             resValue("string", "app_name", "닷바이블")
             signingConfig = signingConfigs.getByName("debug")
         }
