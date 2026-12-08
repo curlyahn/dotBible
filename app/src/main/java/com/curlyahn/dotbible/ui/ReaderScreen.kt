@@ -90,7 +90,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
     val view = LocalView.current
     DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
 
-    // 장을 열면 멈춘 절(또는 읽는 절)로 이동. 목록의 0번은 장 제목
+    // 장을 열면 멈춘 절(또는 읽는 절)로 이동
     LaunchedEffect(ref) {
         val target = when {
             bookMode -> 0
@@ -99,13 +99,13 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
             else -> 0
         }
         val idx = verses.indexOfFirst { it.number == target }
-        list.scrollToItem(idx.coerceAtLeast(0)) // idx+1 이 해당 절, idx 는 바로 앞
+        list.scrollToItem((idx - 1).coerceAtLeast(0)) // 바로 앞 절이 조금 보이게
     }
     // 읽어주는 절을 따라 화면 이동 (바로 앞 절이 조금 보이게)
     LaunchedEffect(state.verse, state.playing) {
         if (!bookMode && state.playing && state.ref == ref && state.verse > 0) {
             val idx = verses.indexOfFirst { it.number == state.verse }
-            if (idx >= 0) list.animateScrollToItem(idx) // idx+1 이 해당 절, idx 는 바로 앞
+            if (idx >= 0) list.animateScrollToItem((idx - 1).coerceAtLeast(0))
         }
     }
 
@@ -163,14 +163,6 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
             modifier = Modifier.padding(pad).fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            item(key = "title") {
-                Text(
-                    app.bible.title(ref),
-                    fontSize = (font + 6).sp, fontWeight = FontWeight.Bold,
-                    color = Spring.CoralText,
-                    modifier = Modifier.padding(vertical = 12.dp)
-                )
-            }
             itemsIndexed(shown, key = { _, v -> v.number }) { _, v ->
                 val now = !bookMode && state.playing && state.ref == ref && state.verse == v.number
                 val stoppedHere = !bookMode && !state.playing && app.store.hasPosition && pos.ref == ref && pos.verse == v.number
