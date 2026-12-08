@@ -1,6 +1,13 @@
 package com.curlyahn.dotbible.ui
 
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.graphics.asImageBitmap
+import com.curlyahn.dotbible.DotBibleApp
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -12,9 +19,53 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun HelpScreen(back: () -> Unit) {
+fun HelpScreen(app: DotBibleApp, back: () -> Unit) {
     val context = LocalContext.current
+    // ── 이스터에그: '만든 이'를 길게 누르면 이 휴대폰에만 보이는 인사말·사진을 넣음 ──
+    var photo by remember { mutableStateOf(app.photo.load()?.asImageBitmap()) }
+    var dedication by remember { mutableStateOf(app.store.dedication) }
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            runCatching { app.photo.save(context, uri) }
+            photo = app.photo.load()?.asImageBitmap()
+        }
+    }
+    var setupOpen by remember { mutableStateOf(false) }
+    if (setupOpen) {
+        var draft by remember { mutableStateOf(dedication) }
+        AlertDialog(
+            onDismissRequest = { setupOpen = false },
+            title = { Text("이 휴대폰의 인사말", fontSize = 24.sp) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("여기 넣은 글과 사진은 이 휴대폰에만 저장되고, 설정 맨 위에 보여요. 비워 두면 아무것도 보이지 않아요.",
+                        fontSize = 17.sp, lineHeight = 25.sp)
+                    OutlinedTextField(
+                        value = draft, onValueChange = { draft = it },
+                        label = { Text("인사말") }, placeholder = { Text("예: 사랑하는 어머니께") },
+                        textStyle = LocalTextStyle.current.copy(fontSize = 19.sp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = {
+                            pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }) { Text(if (photo == null) "사진 넣기" else "사진 바꾸기", fontSize = 17.sp) }
+                        if (photo != null) OutlinedButton(onClick = { app.photo.delete(); photo = null }) {
+                            Text("사진 빼기", fontSize = 17.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    app.store.setDedication(draft.trim()); dedication = draft.trim(); setupOpen = false
+                }) { Text("저장", fontSize = 20.sp) }
+            },
+            dismissButton = { TextButton(onClick = { setupOpen = false }) { Text("닫기", fontSize = 20.sp) } }
+        )
+    }
     val version = remember {
         runCatching {
             val info = context.packageManager.getPackageInfo(context.packageName, 0)
@@ -54,7 +105,8 @@ fun HelpScreen(back: () -> Unit) {
                 Text("닷바이블 (dotBible)", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 Text("큰 글씨로 읽고 듣는 성경", fontSize = 19.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (version.isNotBlank()) Text("버전 $version", fontSize = 17.sp)
-                Text("만든 이: curlyahn@hanmail.net", fontSize = 17.sp)
+                Text("만든 이: curlyahn@hanmail.net", fontSize = 17.sp,
+                    modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { setupOpen = true }))
             }
             Section("성경 본문",
                 "성경전서 개역개정판 — 저작권: 대한성서공회\n" +

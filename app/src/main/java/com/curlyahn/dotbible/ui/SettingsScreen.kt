@@ -56,48 +56,9 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
     var preview by remember { mutableStateOf<Job?>(null) }
 
     val context = LocalContext.current
-    var photo by remember { mutableStateOf(app.photo.load()?.asImageBitmap()) }
-    var dedication by remember { mutableStateOf(app.store.dedication) }
-    var setupOpen by remember { mutableStateOf(false) }
-    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) {
-            runCatching { app.photo.save(context, uri) }
-            photo = app.photo.load()?.asImageBitmap()
-        }
-    }
-    if (setupOpen) {
-        var draft by remember { mutableStateOf(dedication) }
-        AlertDialog(
-            onDismissRequest = { setupOpen = false },
-            title = { Text("이 휴대폰의 인사말", fontSize = 24.sp) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("여기 넣은 글과 사진은 이 휴대폰에만 저장되고, 설정 맨 위에 보여요. 비워 두면 아무것도 보이지 않아요.",
-                        fontSize = 17.sp, lineHeight = 25.sp)
-                    OutlinedTextField(
-                        value = draft, onValueChange = { draft = it },
-                        label = { Text("인사말") }, placeholder = { Text("예: 사랑하는 어머니께") },
-                        textStyle = LocalTextStyle.current.copy(fontSize = 19.sp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = {
-                            pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                        }) { Text(if (photo == null) "사진 넣기" else "사진 바꾸기", fontSize = 17.sp) }
-                        if (photo != null) OutlinedButton(onClick = { app.photo.delete(); photo = null }) {
-                            Text("사진 빼기", fontSize = 17.sp)
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    app.store.setDedication(draft.trim()); dedication = draft.trim(); setupOpen = false
-                }) { Text("저장", fontSize = 20.sp) }
-            },
-            dismissButton = { TextButton(onClick = { setupOpen = false }) { Text("닫기", fontSize = 20.sp) } }
-        )
-    }
+    // 인사말·사진은 도움말의 '만든 이'를 길게 눌러 넣음 (여기서는 보여주기만)
+    val photo = remember { app.photo.load()?.asImageBitmap() }
+    val dedication = remember { app.store.dedication }
     var notice by remember { mutableStateOf<String?>(null) }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) notice = runCatching {
@@ -145,12 +106,11 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // ── 이 휴대폰에만 있는 인사말·사진 (앱에는 들어 있지 않음) ──
-            // 맨 아래 '만든 이'를 길게 누르면 넣거나 바꿀 수 있음
+            // 도움말 · 앱 정보의 '만든 이'를 길게 누르면 넣거나 바꿀 수 있음
             if (dedication.isNotBlank() || photo != null) item {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                     modifier = Modifier.fillMaxWidth()
-                        .combinedClickable(onClick = {}, onLongClick = { setupOpen = true })
                 ) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp),
@@ -263,15 +223,6 @@ fun SettingsScreen(app: DotBibleApp, back: () -> Unit, help: () -> Unit) {
             item {
                 Spacer(Modifier.height(10.dp))
                 BigButton("도움말 · 앱 정보", Icons.AutoMirrored.Filled.HelpOutline, Modifier.fillMaxWidth(), filled = false, onClick = help)
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    "만든 이  curlyahn@hanmail.net",
-                    fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                        .combinedClickable(onClick = {}, onLongClick = { setupOpen = true })
-                        .padding(vertical = 8.dp)
-                )
                 Spacer(Modifier.height(24.dp))
             }
         }

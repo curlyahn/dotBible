@@ -50,7 +50,7 @@ fun AppRoot(app: DotBibleApp) {
         is Screen.Reader -> ReaderScreen(app, s.ref, back = ::back, home = ::home, bookMode = s.bookMode)
         Screen.Progress -> ProgressScreen(app, back = ::back, openBook = { go(Screen.Chapters(it)) })
         Screen.Settings -> SettingsScreen(app, back = ::back, help = { go(Screen.Help) })
-        Screen.Help -> HelpScreen(back = ::back)
+        Screen.Help -> HelpScreen(app, back = ::back)
         Screen.Hymns -> HymnsScreen(app, back = ::back, open = { go(Screen.Hymn(it)) })
         is Screen.Hymn -> HymnScreen(app, s.no, back = ::back)
     }
