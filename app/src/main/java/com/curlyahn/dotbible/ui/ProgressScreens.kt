@@ -119,7 +119,9 @@ private fun LiturgyTab(app: DotBibleApp) {
             }
             val creed = texts[1]
             LiturgyCard(creed.title, creed.source) {
-                creed.lines.forEach { line -> Text(line, fontSize = font.sp, lineHeight = (font * 1.5f).sp) }
+                // 주기도문과 같은 방식(한 문단, 글자 단위 줄바꿈), 같은 글씨 크기
+                val creedText = remember { creed.lines.joinToString(" ").toList().joinToString("\u200B") }
+                Text(creedText, fontSize = prayerFont.sp, lineHeight = (prayerFont * 1.5f).sp)
             }
             Text("개역개정", fontSize = 15.sp, color = Spring.Muted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         }
@@ -134,7 +136,8 @@ private fun LiturgyCard(title: String, source: String, content: @Composable Colu
         border = BorderStroke(1.5.dp, Spring.Line)
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Spring.CoralText)
+            Text(title, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Spring.CoralText,
+                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             HorizontalDivider(color = Spring.Blush, thickness = 2.dp)
             content()
             if (source.isNotBlank()) Text(source, fontSize = 15.sp, color = Spring.Muted,
