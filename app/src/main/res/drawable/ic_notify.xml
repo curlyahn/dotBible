@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 알림창 작은 아이콘: 앱 아이콘과 같은 '여백의 십자가' 모양 (흰색 한 색) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M3,8.5C5,7.5 7.5,7.5 11,9.2L11,20C7.5,18.3 5,18.3 3,19.3Z" />
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M13,9.2C16.5,7.5 19,7.5 21,8.5L21,19.3C19,18.3 16.5,18.3 13,20Z" />
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M12,4.5m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="1.6" android:scaleY="1.6" android:pivotX="54" android:pivotY="54"
+        android:translateY="-3">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M24,32Q38,29 51,35V46H41V52H51V83Q38,77 24,80Z" />
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M84,32Q70,29 57,35V46H67V52H57V83Q70,77 84,80Z" />
+    </group>
 </vector>

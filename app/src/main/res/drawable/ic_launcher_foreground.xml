@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 펼친 성경 위에 점 하나: dotBible -->
+<!-- 앱 아이콘 시안 01 '여백의 십자가': 펼친 성경의 갈피와 여백이 십자가를 이룸 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M28,44 C37,39 45,39 53,45 L53,76 C45,70 37,70 28,75 Z" />
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M55,45 C63,39 71,39 80,44 L80,75 C71,70 63,70 55,76 Z" />
-    <path android:fillColor="#E8694C"
-        android:pathData="M39,50 L42,50 L42,54 L46,54 L46,57 L42,57 L42,66 L39,66 L39,57 L35,57 L35,54 L39,54 Z" />
-    <path android:fillColor="#F2C14E"
-        android:pathData="M54,26 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
+    <!-- 둥근·원형 아이콘 모양에서도 잘리지 않게 안전 영역 안으로 조금 줄임 -->
+    <group android:scaleX="0.86" android:scaleY="0.86" android:pivotX="54" android:pivotY="54"
+        android:translateY="-2">
+        <path android:fillColor="#F5F0E6"
+            android:pathData="M24,32Q38,29 51,35V46H41V52H51V83Q38,77 24,80Z" />
+        <path android:fillColor="#F5F0E6"
+            android:pathData="M84,32Q70,29 57,35V46H67V52H57V83Q70,77 84,80Z" />
+    </group>
 </vector>

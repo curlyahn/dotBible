@@ -1,3 +1,4 @@
 <resources>
-    <color name="ic_launcher_background">#E8694C</color>
+    <!-- 앱 아이콘 시안 01 '여백의 십자가': 테라코타 바탕 -->
+    <color name="ic_launcher_background">#C4573F</color>
 </resources>

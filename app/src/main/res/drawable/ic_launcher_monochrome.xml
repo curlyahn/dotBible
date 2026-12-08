@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 안드로이드 13+ '테마 아이콘'용 한 색 아이콘 (시스템이 색을 입힘) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.86" android:scaleY="0.86" android:pivotX="54" android:pivotY="54"
+        android:translateY="-2">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M24,32Q38,29 51,35V46H41V52H51V83Q38,77 24,80Z" />
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M84,32Q70,29 57,35V46H67V52H57V83Q70,77 84,80Z" />
+    </group>
+</vector>
