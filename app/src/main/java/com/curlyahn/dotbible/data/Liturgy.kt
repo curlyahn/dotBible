@@ -7,7 +7,11 @@ object Liturgy {
     /** 주기도문은 성경 본문(마 6:9-13)에서 그대로 가져옴 */
     fun lordsPrayer(bible: Bible) = Text(
         "주기도문", "마태복음 6장 9-13절",
-        bible.verses(40, 6).filter { it.number in 9..13 }.map { "${it.number} ${it.text}" }
+        bible.verses(40, 6).filter { it.number in 9..13 }.map { v ->
+            // 9절 앞의 "그러므로 너희는 이렇게 기도하라"는 빼고 "하늘에 계신…"부터, 절 번호 없이
+            val t = if (v.number == 9) v.text.substring(v.text.indexOf("하늘에").coerceAtLeast(0)) else v.text
+            t.replace("(", "").replace(")", "").trim()
+        }
     )
 
     val creed = Text(
