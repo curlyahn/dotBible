@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -47,7 +48,7 @@ fun BooksScreen(app: DotBibleApp, back: () -> Unit, open: (Int) -> Unit, search:
     Scaffold(topBar = {
         BigTopBar("성경책", back) {
             IconButton(onClick = search, modifier = Modifier.size(56.dp)) {
-                Icon(androidx.compose.material.icons.Icons.Default.Search, "성경 검색", tint = Spring.CoralText, modifier = Modifier.size(32.dp))
+                Icon(Icons.Default.Search, "성경 검색", tint = Spring.CoralText, modifier = Modifier.size(32.dp))
             }
         }
     }) { pad ->
