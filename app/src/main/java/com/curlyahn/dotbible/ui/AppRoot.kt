@@ -27,7 +27,8 @@ sealed interface Screen {
     data object Home : Screen
     data object Books : Screen
     data class Chapters(val book: Int, val bookMode: Boolean = false) : Screen
-    data class Reader(val ref: ChapterRef, val bookMode: Boolean = false) : Screen
+    data class Reader(val ref: ChapterRef, val bookMode: Boolean = false, val verse: Int = 0) : Screen
+    data object BibleSearch : Screen
     data object Progress : Screen
     data object Settings : Screen
     data object Help : Screen
@@ -49,9 +50,12 @@ fun AppRoot(app: DotBibleApp) {
 
     when (val s = stack.last()) {
         Screen.Home -> HomeScreen(app, ::go)
-        Screen.Books -> BooksScreen(app, back = ::back, open = { go(Screen.Chapters(it, bookMode = true)) })
+        Screen.Books -> BooksScreen(app, back = ::back, open = { go(Screen.Chapters(it, bookMode = true)) }, search = { go(Screen.BibleSearch) })
+        Screen.BibleSearch -> BibleSearchScreen(app, back = ::back,
+            openVerse = { ref, v -> go(Screen.Reader(ref, bookMode = true, verse = v)) },
+            openBook = { go(Screen.Chapters(it, bookMode = true)) })
         is Screen.Chapters -> ChaptersScreen(app, s.book, back = ::back, open = { go(Screen.Reader(it, s.bookMode)) }, bookMode = s.bookMode)
-        is Screen.Reader -> ReaderScreen(app, s.ref, back = ::back, home = ::home, bookMode = s.bookMode)
+        is Screen.Reader -> ReaderScreen(app, s.ref, back = ::back, home = ::home, bookMode = s.bookMode, startVerse = s.verse)
         Screen.Progress -> ProgressScreen(app, back = ::back, openBook = { go(Screen.Chapters(it)) })
         Screen.Settings -> SettingsScreen(app, back = ::back, help = { go(Screen.Help) })
         Screen.Help -> HelpScreen(app, back = ::back)

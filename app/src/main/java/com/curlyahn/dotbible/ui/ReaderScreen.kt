@@ -44,7 +44,7 @@ import androidx.compose.ui.text.style.LineBreak
  */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: () -> Unit, bookMode: Boolean = false) {
+fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: () -> Unit, bookMode: Boolean = false, startVerse: Int = 0) {
     // bookMode = '성경책'에서 연 화면: 찾고 읽기용. 듣기와 상관없이, 절을 눌러 고르고 복사
     val state by app.player.state.collectAsState()
     val pos by app.store.position.collectAsState()
@@ -66,8 +66,9 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
     val shown = if (mode == "NIV") niv else verses
     val list = rememberLazyListState()
     var askVerse by remember { mutableStateOf<Int?>(null) }
-    var selected by remember(ref) { mutableStateOf(setOf<Int>()) }
-    var anchor by remember(ref) { mutableStateOf<Int?>(null) }   // 마지막으로 누른 절 (길게 누르면 여기부터 선택)
+    // 검색에서 연 절은 처음부터 골라 둠(회색) → 어느 절인지 바로 보이고 바로 복사 가능
+    var selected by remember(ref) { mutableStateOf(if (ref == initial && startVerse > 0) setOf(startVerse) else setOf()) }
+    var anchor by remember(ref) { mutableStateOf<Int?>(if (ref == initial && startVerse > 0) startVerse else null) }   // 마지막으로 누른 절 (길게 누르면 여기부터 선택)
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     fun copySelected() {
@@ -98,7 +99,7 @@ fun ReaderScreen(app: DotBibleApp, initial: ChapterRef, back: () -> Unit, home: 
     // 장을 열면 멈춘 절(또는 읽는 절)로 이동
     LaunchedEffect(ref) {
         val target = when {
-            bookMode -> 0
+            bookMode -> if (ref == initial) startVerse else 0
             state.playing && state.ref == ref -> state.verse
             pos.ref == ref -> pos.verse
             else -> 0

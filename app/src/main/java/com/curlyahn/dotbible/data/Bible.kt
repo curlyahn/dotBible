@@ -14,6 +14,9 @@ data class Book(
 
 data class Verse(val number: Int, val text: String)
 
+/** 검색 결과 한 절 */
+data class Hit(val ref: ChapterRef, val verse: Int, val text: String)
+
 /** 한 장을 가리키는 위치. 진도 저장 키로도 씀 */
 data class ChapterRef(val book: Int, val chapter: Int) {
     val key: Int get() = book * 1000 + chapter
@@ -84,6 +87,38 @@ class Bible(context: Context) {
         ref.chapter > 1 -> ChapterRef(ref.book, ref.chapter - 1)
         ref.book > 1 -> ChapterRef(ref.book - 1, book(ref.book - 1).chapters)
         else -> null
+    }
+
+    /**
+     * 개역개정 본문 검색. 띄어쓰기는 무시하고 찾음 (예: "태초에하나님" = "태초에 하나님").
+     * testament: 0 전체, 1 구약, 2 신약. 돌려주는 값: (전체 개수, 앞에서부터 limit 개)
+     */
+    fun search(q: String, testament: Int = 0, limit: Int = 300): Pair<Int, List<Hit>> {
+        val key = q.replace(" ", "")
+        if (key.length < 2) return 0 to emptyList()
+        val like = "%" + key.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        val where = "translation_id='KRV' AND replace(text,' ','') LIKE ? ESCAPE '\\'" + when (testament) {
+            1 -> " AND book_id <= 39"; 2 -> " AND book_id >= 40"; else -> ""
+        }
+        val total = db.rawQuery("SELECT count(*) FROM verses WHERE $where", arrayOf(like)).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+        val hits = db.rawQuery(
+            "SELECT book_id, chapter, verse, text FROM verses WHERE $where ORDER BY book_id, chapter, verse LIMIT $limit",
+            arrayOf(like)
+        ).use { c -> buildList { while (c.moveToNext()) add(Hit(ChapterRef(c.getInt(0), c.getInt(1)), c.getInt(2), c.getString(3))) } }
+        return total to hits
+    }
+
+    /** 장절로 찾기: "요 3:16", "요한복음 3장 16절", "시 23", "룻기" → (권, 장 또는 null, 절 또는 null) */
+    fun findRef(q: String): Triple<Int, Int?, Int?>? {
+        val m = Regex("""^\s*([가-힣]+?)\s*(?:(\d+)\s*(?:[:장편.,]\s*(\d+)\s*절?)?\s*(?:장|편)?)?\s*$""").find(q) ?: return null
+        val name = m.groupValues[1]
+        val book = findBookId(name)?.let { book(it) }
+            ?: books.firstOrNull { it.name == name || it.abbr == name }
+            ?: books.filter { it.name.startsWith(name) }.singleOrNull() ?: return null
+        val ch = m.groupValues[2].toIntOrNull()
+        if (ch != null && (ch < 1 || ch > book.chapters)) return null
+        val v = m.groupValues[3].toIntOrNull()
+        return Triple(book.id, ch, v)
     }
 
     fun title(ref: ChapterRef): String {

@@ -42,9 +42,15 @@ private fun doneIn(book: Book, done: Map<Int, Long>) = (1..book.chapters).count 
 
 /** 성경책: 구약·신약 탭에서 권을 골라 찾고 읽기 (진도 표시 없음) */
 @Composable
-fun BooksScreen(app: DotBibleApp, back: () -> Unit, open: (Int) -> Unit) {
+fun BooksScreen(app: DotBibleApp, back: () -> Unit, open: (Int) -> Unit, search: () -> Unit = {}) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    Scaffold(topBar = { BigTopBar("성경책", back) }) { pad ->
+    Scaffold(topBar = {
+        BigTopBar("성경책", back) {
+            IconButton(onClick = search, modifier = Modifier.size(56.dp)) {
+                Icon(androidx.compose.material.icons.Icons.Default.Search, "성경 검색", tint = Spring.CoralText, modifier = Modifier.size(32.dp))
+            }
+        }
+    }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             TabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background, contentColor = Spring.CoralText) {
                 listOf("구약", "신약", "예배문").forEachIndexed { i, label ->
